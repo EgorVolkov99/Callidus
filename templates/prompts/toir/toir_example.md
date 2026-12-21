@@ -1,203 +1,183 @@
 {
-  "metadata": {
-    "type": "toir",
-    "document_name_rus": "Регламент технического обслуживания и ремонта",
-    "document_name_eng": "Maintenance and repair regulations",
-    "document_designation": "РГ 1.2.4.01.XXXX-2026",
-    "master_title": "base",
-    "language": "rus-eng"
-  },
-  "company": {
-    "okpd_code": "28.13.13.110",
-    "company_full_name_rus": "Акционерное общество “Научно-исследовательский и конструкторский институт монтажной технологии - Атомстрой”",
-    "company_full_name_eng": "Joint Stock Company “Research and Design Institute of Installation Technology – Atomstroy”",
-    "company_short_name_rus": "АО “НИКИМТ-Атомстрой”",
-    "company_short_name_eng": "JSC “NIKIMT-Atomstroy”",
-    "designer_rus": null,
-    "designer_eng": null,
-    "inspector_rus": null,
-    "inspector_eng": null,
-    "approver_rus": null,
-    "approver_eng": null,
-    "approve_date": null,
-    "inspection_date": null,
-    "design_date": null,
-    "registration_date": null,
-    "inv_num": null
-  },
-  "unit": {
-    "kks_code": "00XJN32AP001",
-    "product_system_rus": "СИСТЕМА КОНЦЕНТРИРОВАНИЯ 00KPG",
-    "product_system_eng": "CONCENTRATION SYSTEM 00KPG",
-    "product_building_rus": "АЭС «АККУЮ» (здания 1, 2, 3, 4)",
-    "product_building_eng": "AKKUYU NPP (buildings 1, 2, 3, 4)",
-    "product_name_rus": "Насос топливоподкачивающий",
-    "product_name_eng": "Fuel supply pump",
-    "product_brand": "C.S.F. Inox S.p.A.",
-    "product_model": "Название модели изделия (если неизвестно, присвой null)"
-  },
   "toir_vd": {
     "vd_data": {
       "rus": [
         [
-          "ВД 1.2.4.01.XXXX.001",
-          "Ведомость документов",
-          "1"
-        ],
-        [
-          "ОП 1.2.4.01.XXXX.002",
-          "Общие положения",
-          "2"
-        ],
-        [
-          "КСЦ 1.2.4.01.XXXX.003",
-          "Карта структуры цикла ТОиР",
-          "1"
-        ],
-        [
-          "КО 1.2.4.01.XXXX.004",
-          "Карта технического обслуживания",
-          "1"
-        ],
-        [
-          "ВР 1.2.4.01.XXXX.005",
-          "Ведомость объема работ КР",
-          "2"
-        ],
-        [
-          "ЛИ 1.2.4.01.XXXX.006",
-          "Лист регистрации изменений",
-          "1"
+          "ТДГУ.491.03.00.00.000 РГ",
+          "Регламент технического обслуживания и ремонта (титульный лист, ведомость документов, общие положения, перечень оборудования, карта структуры цикла, карта ТО, ведомость объема работ, лист регистрации изменений)",
+          "14"
         ]
       ],
       "eng": [
         [
-          "VD 1.2.4.01.XXXX.001",
-          "List of documents",
-          "1"
-        ],
-        [
-          "OP 1.2.4.01.XXXX.002",
-          "General provisions",
-          "2"
-        ],
-        [
-          "KSC 1.2.4.01.XXXX.003",
-          "Repair cycle structure chart",
-          "1"
-        ],
-        [
-          "KO 1.2.4.01.XXXX.004",
-          "Maintenance chart",
-          "1"
-        ],
-        [
-          "VR 1.2.4.01.XXXX.005",
-          "Scope of works for MR",
-          "2"
-        ],
-        [
-          "LI 1.2.4.01.XXXX.006",
-          "Revision sheet",
-          "1"
+          "ТДГУ.491.03.00.00.000 РГ",
+          "Maintenance and repair regulations (title page, list of documents, general provisions, list of equipment, repair cycle structure chart, maintenance chart, scope of work, revision sheet)",
+          "14"
         ]
       ]
     }
   },
   "toir_op": {
-    "system_name": {
-      "rus": "технологических систем АС",
-      "eng": "NPP technological systems"
-    },
     "equipment_description": {
-      "rus": "Клапаны типа 8с являются составной частью импульсно-предохранительного устройства. Предназначены для управления главным предохранительным клапаном.",
-      "eng": "Type 8s valves are an integral part of the impulse safety device. Designed to control the main safety valve."
+      "rus": "Клапаны запорные 2 класса безопасности по НП-001-15 (условным проходом от DN 15 до DN 150 на расчётное давление от 1,0 до 4,0 МПа) предназначены для полного перекрытия потока рабочей среды (охлаждающая вода с этиленгликолем, моторное масло, дизельное топливо, сжатый воздух, конденсат) в трубопроводах вспомогательных систем резервной дизель-генераторной установки (РДГУ). Управление клапанами осуществляется вручную маховиком.",
+      "eng": "Safety class 2 globe shut-off valves per NP-001-15 (nominal sizes DN 15 to DN 150, design pressure 1.0 to 4.0 MPa) are designed for complete shut-off of the working medium flow (cooling water with ethylene glycol, lube oil, diesel fuel, compressed air, condensate) in pipelines of the standby diesel generator unit (EDG) auxiliary systems. The valves are manually operated by a handwheel."
     },
     "associated_documents": {
       "rus": [
-        "ТУ ЭО 1.2.4.03.003.0247-2014 «Клапаны импульсные 8с-1-1. Технические условия на ремонт»",
-        "Регламент проверок и испытаний систем"
+        "ТДГУ.491.03.00.00.000 ТК «Клапаны запорные. Технические условия на ремонт»",
+        "ТДГУ.491.03.00.00.000 КТТД «Комплект технологической документации и трудозатрат на ремонт»",
+        "ТДГУ.491.03.00.00.000 РЭ «Клапаны запорные. Руководство по эксплуатации»",
+        "НП-068-05 «Трубопроводная арматура для атомных станций. Общие технические требования»",
+        "СТО 1.1.1.01.003.1073-2015 «Регламент технического обслуживания и ремонта оборудования атомных станций»"
       ],
       "eng": [
-        "TS EO 1.2.4.03.003.0247-2014 «Impulse valves 8c-1-1. Repair technical specifications»",
-        "Systems checks and testing regulations"
+        "ТДГУ.491.03.00.00.000 ТК «Globe Shut-off Valves. Technical Specifications for Repair»",
+        "ТДГУ.491.03.00.00.000 КТТД «Set of Technological Documentation and Labor Costs for Repair»",
+        "ТДГУ.491.03.00.00.000 РЭ «Globe Shut-off Valves. Operation Manual»",
+        "НП-068-05 «Pipeline Valves for Nuclear Power Plants. General Technical Requirements»",
+        "СТО 1.1.1.01.003.1073-2015 «Maintenance and Repair Regulations for Nuclear Power Plant Equipment»"
       ]
     },
     "execution_rules": {
       "rus": [
-        "ТО и ремонт клапанов включаются в графики и планы ремонта оборудования АС в соответствии с указанной периодичностью.",
-        "Объем работ по устранению дефектов определяется по результатам дефектации импульсного клапана."
+        "Техническое обслуживание и ремонт клапанов включаются в годовые и перспективные графики ППР энергоблоков АЭС «Аккую» с учётом периодичности работы РДГУ.",
+        "Работы по ТО, не требующие вскрытия внутренних полостей, выполняются на месте установки клапана при выведенном в резерв или ремонт контуре РДГУ.",
+        "Уточнённый объём ремонтных операций определяется по результатам входной дефектации узлов и деталей в соответствии с картами дефектации ТДГУ.491.03.00.00.000 ТК."
       ],
       "eng": [
-        "Valve maintenance and repair are included in the NPP equipment repair schedules and plans in accordance with the specified frequency.",
-        "The scope of work to eliminate defects is determined by the results of the impulse valve defectation."
+        "Maintenance and repair of the valves are included in the annual and long-term preventive maintenance schedules of Akkuyu NPP units taking into account EDG operating intervals.",
+        "Maintenance operations not requiring opening of internal cavities are performed in situ with the EDG loop placed in standby or maintenance mode.",
+        "The exact scope of repair operations is determined based on incoming defectation of parts and assemblies in accordance with the defectation charts of ТДГУ.491.03.00.00.000 ТК."
       ]
     },
     "abbreviations": {
       "rus": [
-        "АС - атомная станция",
-        "ТОиР - техническое обслуживание и ремонт",
-        "КР - капитальный ремонт"
+        "АС — атомная станция",
+        "ВИК — визуальный и измерительный контроль",
+        "КД — конструкторская документация",
+        "КР — капитальный ремонт",
+        "КТТД — комплект технологической документации и трудозатрат",
+        "НД — нормативная документация",
+        "ОР — работа энергоблока на мощности (в режиме эксплуатации)",
+        "ППР — планово-предупредительный ремонт",
+        "РДГУ — резервная дизель-генераторная установка",
+        "РЭ — руководство по эксплуатации",
+        "СР — средний ремонт",
+        "ТО — техническое обслуживание",
+        "ТОиР — техническое обслуживание и ремонт",
+        "ТР — текущий ремонт",
+        "ТУ — технические условия"
       ],
       "eng": [
-        "NPP - nuclear power plant",
-        "M&R - maintenance and repair",
-        "MR - major repair"
+        "EDG — emergency diesel generator",
+        "KD — design documentation",
+        "KTTD — set of technological documentation and labor costs",
+        "MT — maintenance",
+        "M&R — maintenance and repair",
+        "MdR — medium repair",
+        "MR — minor repair",
+        "NPP — nuclear power plant",
+        "OH — overhaul",
+        "OM — operation manual",
+        "OR — normal power operation mode",
+        "PM — preventive maintenance",
+        "TS — technical specifications",
+        "VT — visual testing"
       ]
     }
   },
   "toir_ksc": {
     "cycle_scheme": {
-      "rus": "КР - 18 месяцев - ТО - 18 месяцев - ТР - 18 месяцев - ТО - 18 месяцев - КР",
-      "eng": "MR - 18 months - M - 18 months - CR - 18 months - M - 18 months - MR"
+      "rus": "КР — 12 мес. — ТО — 12 мес. — ТР — 12 мес. — ТО — 12 мес. — СР — 12 мес. — ТО — 12 мес. — ТР — 12 мес. — ТО — 12 мес. — КР",
+      "eng": "OH — 12 mo. — MT — 12 mo. — MR — 12 mo. — MT — 12 mo. — MdR — 12 mo. — MT — 12 mo. — MR — 12 mo. — MT — 12 mo. — OH"
     },
     "notes": {
-      "rus": "Периодичность выполнения ТОиР установленных категорий составляет не более 18 месяцев.",
-      "eng": "The frequency of M&R of the established categories is no more than 18 months."
+      "rus": "Периодичность выполнения технического обслуживания составляет не более 12 месяцев. Длительность ремонтного цикла между капитальными ремонтами составляет 8 лет в соответствии с ТЗ и РЭ.",
+      "eng": "The maintenance interval shall not exceed 12 months. The repair cycle duration between overhauls is 8 years in accordance with the TS and OM."
     },
     "ksc_data": {
       "rus": [
         [
-          "1.5",
+          "1",
           "ТО",
-          "ОР"
+          "ОР / ППР"
+        ],
+        [
+          "2",
+          "ТР",
+          "ОР / ППР"
         ],
         [
           "3",
-          "ТР",
-          "ОР"
+          "ТО",
+          "ОР / ППР"
         ],
         [
-          "4.5",
+          "4",
+          "СР",
+          "ППР"
+        ],
+        [
+          "5",
           "ТО",
-          "ОР"
+          "ОР / ППР"
         ],
         [
           "6",
+          "ТР",
+          "ОР / ППР"
+        ],
+        [
+          "7",
+          "ТО",
+          "ОР / ППР"
+        ],
+        [
+          "8",
           "КР",
-          "ОР"
+          "ППР"
         ]
       ],
       "eng": [
         [
-          "1.5",
-          "M",
-          "OR"
+          "1",
+          "MT",
+          "OR / PM"
+        ],
+        [
+          "2",
+          "MR",
+          "OR / PM"
         ],
         [
           "3",
-          "CR",
-          "OR"
+          "MT",
+          "OR / PM"
         ],
         [
-          "4.5",
-          "M",
-          "OR"
+          "4",
+          "MdR",
+          "PM"
+        ],
+        [
+          "5",
+          "MT",
+          "OR / PM"
         ],
         [
           "6",
           "MR",
-          "OR"
+          "OR / PM"
+        ],
+        [
+          "7",
+          "MT",
+          "OR / PM"
+        ],
+        [
+          "8",
+          "OH",
+          "PM"
         ]
       ]
     }
@@ -206,26 +186,46 @@
     "ko_data": {
       "rus": [
         [
-          "1 Осмотр клапана на отсутствие поверхностных дефектов, течей",
-          "Регламент проверок и испытаний систем",
-          "Разборка не производится"
+          "1. Наружный осмотр клапана: проверка отсутствия трещин, забоин, следов коррозии на корпусе, крышке и сварных швах, проверка наличия и читаемости маркировки",
+          "ТДГУ.491.03.00.00.000 РЭ",
+          "1 раз в 12 мес., без разборки"
         ],
         [
-          "2 Очистка от загрязнений",
-          "ТУ ЭО 1.2.4.03.003.0247",
-          ""
+          "2. Проверка герметичности сальникового уплотнения, прокладочного соединения корпус–крышка и присоединительных швов относительно внешней среды",
+          "ТДГУ.491.03.00.00.000 РЭ",
+          "1 раз в 12 мес. и после каждого срабатывания"
+        ],
+        [
+          "3. Очистка наружных поверхностей, шпинделя и ходовой резьбы от пыли и загрязнений, нанесение свежей антифрикционной смазки на ходовую резьбу",
+          "ТДГУ.491.03.00.00.000 РЭ, ТДГУ.491.03.00.00.000 ТК",
+          "1 раз в 12 мес."
+        ],
+        [
+          "4. Проверка лёгкости и плавности хода маховика и шпинделя на величину полного хода (при возможности вывода линии в резерв)",
+          "ТДГУ.491.03.00.00.000 РЭ",
+          "1 раз в 12 мес."
         ]
       ],
       "eng": [
         [
-          "1 Inspection of the valve for absence of surface defects, leaks",
-          "Systems checks and testing regulations",
-          "No disassembly"
+          "1. External inspection of the valve: check for absence of cracks, dents, corrosion on body, bonnet, and welds; check presence and legibility of marking",
+          "ТДГУ.491.03.00.00.000 РЭ",
+          "Every 12 months, without disassembly"
         ],
         [
-          "2 Cleaning from dirt",
-          "TS EO 1.2.4.03.003.0247",
-          ""
+          "2. Tightness check of stuffing box packing, body-to-bonnet gasket joint, and connecting welds against external leakage",
+          "ТДГУ.491.03.00.00.000 РЭ",
+          "Every 12 months and after each actuation"
+        ],
+        [
+          "3. Cleaning of external surfaces, stem, and operating thread from dust and dirt; application of fresh anti-friction grease to stem thread",
+          "ТДГУ.491.03.00.00.000 РЭ, ТДГУ.491.03.00.00.000 ТК",
+          "Every 12 months"
+        ],
+        [
+          "4. Check of smooth and easy handwheel and stem travel over the full stroke (when line can be placed in standby)",
+          "ТДГУ.491.03.00.00.000 РЭ",
+          "Every 12 months"
         ]
       ]
     }
@@ -234,50 +234,38 @@
     "vr_data": {
       "rus": [
         [
-          "1 Полная разборка клапана",
-          "ТУ ЭО 1.2.4.03.003.0247, КТД на ремонт",
-          ""
+          "1. Текущий ремонт (ТР): выполнение операций ТО, подтяжка или полная замена сальниковой набивки, подтяжка крепежа разъёма корпус–крышка, проверка работоспособности",
+          "ТДГУ.491.03.00.00.000 ТК, ТДГУ.491.03.00.00.000 КТТД",
+          "1 раз в 24 мес."
         ],
         [
-          "2 Дефектация, включая контроль основного металла",
-          "НП-084-15, ТУ ЭО 1.2.4.03.003.0247",
-          ""
+          "2. Средний ремонт (СР): полная разборка клапана (без вырезки корпуса из трубопровода), очистка и дефектация деталей, притирка уплотнительных поверхностей золотника и седла, замена сальниковой набивки и прокладки разъёма, сборка и приёмочные испытания",
+          "ТДГУ.491.03.00.00.000 ТК, ТДГУ.491.03.00.00.000 КТТД",
+          "1 раз в 48 мес."
         ],
         [
-          "3 Устранение выявленных дефектов. Замена деталей",
-          "КТД на ремонт",
-          "При невозможности исправления - замена"
-        ],
-        [
-          "4 Сборка и регулировка клапана",
-          "ТУ ЭО 1.2.4.03.003.0247",
-          ""
+          "3. Капитальный ремонт (КР): полная разборка клапана, ВИК и ПВК корпусных деталей и сварных швов, замена изношенных деталей (шпинделя, золотника, резьбовой втулки, крепежа) по ведомости ЗИП, восстановление защитного покрытия, гидравлические испытания на прочность и герметичность",
+          "ТДГУ.491.03.00.00.000 ТК, ТДГУ.491.03.00.00.000 КТТД, НП-068-05",
+          "1 раз в 96 мес."
         ]
       ],
       "eng": [
         [
-          "1 Complete disassembly of the valve",
-          "TS EO 1.2.4.03.003.0247, Repair TRD",
-          ""
+          "1. Minor repair (MR): performance of MT operations, tightening or full replacement of stuffing box packing, tightening of body-to-bonnet fasteners, operability check",
+          "ТДГУ.491.03.00.00.000 ТК, ТДГУ.491.03.00.00.000 КТТД",
+          "Every 24 months"
         ],
         [
-          "2 Defectation, including base metal control",
-          "NP-084-15, TS EO 1.2.4.03.003.0247",
-          ""
+          "2. Medium repair (MdR): complete valve disassembly (without cutting body out of pipeline), cleaning and defectation of parts, lapping of disc and seat sealing surfaces, replacement of stuffing box packing and bonnet gasket, reassembly and acceptance tests",
+          "ТДГУ.491.03.00.00.000 ТК, ТДГУ.491.03.00.00.000 КТТД",
+          "Every 48 months"
         ],
         [
-          "3 Elimination of identified defects. Parts replacement",
-          "Repair TRD",
-          "If unrepairable - replacement"
-        ],
-        [
-          "4 Valve assembly and adjustment",
-          "TS EO 1.2.4.03.003.0247",
-          ""
+          "3. Overhaul (OH): complete valve disassembly, VT and PT of body parts and welds, replacement of worn parts (stem, disc, threaded bushing, fasteners) per spare parts list, protective coating restoration, hydraulic strength and tightness tests",
+          "ТДГУ.491.03.00.00.000 ТК, ТДГУ.491.03.00.00.000 КТТД, НП-068-05",
+          "Every 96 months"
         ]
       ]
     }
-  },
-  "contents": false,
-  "revision_sheet": true
+  }
 }

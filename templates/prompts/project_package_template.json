@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "code": "PROJECT_CODE",
+    "name": "Полное рабочее наименование проекта",
+    "description": "Краткое описание проекта, состава блоков и НД",
+    "master_title": "nikimt",
+    "language": "rus-eng",
+    "render_backend": "word",
+    "issuing_org_code": "",
+    "plant_name_rus": "Наименование объекта / АЭС (РУС)",
+    "plant_name_eng": "Plant / Facility Name (ENG)",
+    "designation_masks": {
+      "passport": "{code}.{sys}.{seq:03d}ПС",
+      "manual": "{code}.{sys}.{seq:03d}РЭ"
+    },
+    "extra_config": {
+      "coding_standard": "KKS (VGB-B 105 E)",
+      "unit_prefixes": {
+        "station": ["00"],
+        "units": ["10", "20"]
+      },
+      "buildings": [
+        {
+          "code": "10UJA",
+          "name_rus": "Здание реактора",
+          "name_eng": "Reactor building",
+          "zone": "ЗКД"
+        }
+      ]
+    }
+  },
+  "systems": [
+    {
+      "code": "K",
+      "name_rus": "Вспомогательные системы РУ, спецвентиляция и РАО",
+      "name_eng": "Nuclear Auxiliary Systems, Ventilation and Radwaste",
+      "building_rus": "",
+      "building_eng": "",
+      "children": [
+        {
+          "code": "KB",
+          "name_rus": "Подпитка, борное регулирование и СВО",
+          "name_eng": "Make-up, Boron Control and Coolant Purification",
+          "building_rus": "10UKC–40UKC, 10UJA–40UJA",
+          "building_eng": "10UKC–40UKC, 10UJA–40UJA",
+          "children": [
+            {
+              "code": "KBA",
+              "name_rus": "Система подпитки-продувки и химического контроля (KBA)",
+              "name_eng": "Make-up and Blowdown, Chemical Control System (KBA)",
+              "building_rus": "Вспомогательное реакторное здание (10UKC–40UKC)",
+              "building_eng": "Nuclear Auxiliary Building (10UKC–40UKC)",
+              "children": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

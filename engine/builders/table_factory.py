@@ -604,6 +604,7 @@ class TableFactory:
                        "Номер экз.", "Местонахождение"]
 
         hdr_cells = table.rows[0].cells
+        self._set_repeat_header(table.rows[0])
         for i, header_text in enumerate(headers):
             self._format_cell(hdr_cells[i], header_text, is_header=True, align="center", bg_color="F2F2F2", bottom_border="4")
             hdr_cells[i].width = Cm(col_widths[i])
@@ -679,6 +680,7 @@ class TableFactory:
 
                 for j, width in enumerate(col_widths):
                     row.cells[j].width = Cm(width)
+        return subdoc
 
     def build_repair_docs_table(self, docs_data: dict, language: str = "rus-eng"):
         """
@@ -794,13 +796,13 @@ class TableFactory:
             headers = [
                 "Обозначение\nDesignation",
                 "Наименование\nName",
-                "Кол., шт.\nQty, pcs.",
+                "Кол.\nQty",
                 "Примечание\nNote"
             ]
         elif language == "eng":
-            headers = ["Designation", "Name", "Qty, pcs.", "Note"]
+            headers = ["Designation", "Name", "Qty.", "Note"]
         else:
-            headers = ["Обозначение", "Наименование", "Кол., шт.", "Примечание"]
+            headers = ["Обозначение", "Наименование", "Кол.", "Примечание"]
 
         hdr_cells = table.rows[0].cells
         for i, header_text in enumerate(headers):
@@ -1071,7 +1073,4 @@ class TableFactory:
                 for j, width in enumerate(col_widths):
                     row.cells[j].width = Cm(width)
 
-        return subdoc
-
-        # ВОЗВРАЩАЕМ ГОТОВЫЙ СУБДОКУМЕНТ
         return subdoc

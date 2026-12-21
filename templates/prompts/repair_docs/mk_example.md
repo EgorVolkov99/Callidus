@@ -1,75 +1,70 @@
 {
-  "metadata": {
-    "type": "mk",
-    "document_name_rus": "Нормы расхода материалов на ремонт",
-    "document_name_eng": "Material consumption rates for repair",
-    "document_designation": "АБВГ.123456.789 МК",
-    "document_kks": "00XJN32AP001",
-    "master_title": "base",
-    "language": "rus-eng"
-  },
-  "company": {
-    "okpd_code": "28.13.13.110",
-    "company_full_name_rus": "Акционерное общество “Научно-исследовательский и конструкторский институт монтажной технологии - Атомстрой”",
-    "company_full_name_eng": "Joint Stock Company “Research and Design Institute of Installation Technology – Atomstroy”",
-    "company_short_name_rus": "АО “НИКИМТ-Атомстрой”",
-    "company_short_name_eng": "JSC “NIKIMT-Atomstroy”",
-    "designer_rus": null,
-    "designer_eng": null,
-    "inspector_rus": null,
-    "inspector_eng": null,
-    "approver_rus": null,
-    "approver_eng": null,
-    "approve_date": null,
-    "inspection_date": null,
-    "design_date": null,
-    "registration_date": null,
-    "inv_num": null
-  },
-  "unit": {
-    "kks_code": "00XJN32AP001",
-    "product_system_rus": "СИСТЕМА КОНЦЕНТРИРОВАНИЯ 00KPG",
-    "product_system_eng": "CONCENTRATION SYSTEM 00KPG",
-    "product_building_rus": "АЭС «АККУЮ» (здания 1, 2, 3, 4)",
-    "product_building_eng": "AKKUYU NPP (buildings 1, 2, 3, 4)",
-    "product_name_rus": "Насос топливоподкачивающий",
-    "product_name_eng": "Fuel supply pump",
-    "product_brand": "C.S.F. Inox S.p.A.",
-    "product_model": "Название модели изделия (если неизвестно, присвой null)"
-  },
   "mk_repair_data": {
     "materials": {
       "rus": [
         {
-          "designation": "ГОСТ 1033-79",
-          "name": "Смазка солидол жировой Ж",
-          "rate": "0.15 кг",
-          "note": "Для подшипников"
+          "designation": "ГОСТ 4643-75",
+          "name": "Ветошь обтирочная хлопчатобумажная",
+          "rate": "0,5 кг",
+          "note": "Для очистки и протирки деталей на 1 ремонт"
         },
         {
-          "designation": "ТУ 2513-046-00152106-01",
-          "name": "Герметик Анатерм-1",
-          "rate": "0.02 кг",
-          "note": "Для резьбовых соединений"
+          "designation": "ГОСТ 3134-78",
+          "name": "Уайт-спирит (нефрас-С4-155/200)",
+          "rate": "0,5 л",
+          "note": "Для промывки и обезжиривания деталей"
+        },
+        {
+          "designation": "ТУ 0254-001-01234567",
+          "name": "Смазка высокотемпературная антифрикционная",
+          "rate": "0,05 кг",
+          "note": "Для резьбы шпинделя и шпилек разъёма"
+        },
+        {
+          "designation": "ГОСТ 25593-83",
+          "name": "Паста притирочная алмазная АСМ 28/20",
+          "rate": "0,03 кг",
+          "note": "Для притирки уплотнительных поверхностей затвора"
+        },
+        {
+          "designation": "ГОСТ 10877-76",
+          "name": "Масло консервационное К-17",
+          "rate": "0,15 кг",
+          "note": "Для консервации углеродистых корпусов"
         }
       ],
       "eng": [
         {
-          "designation": "GOST 1033-79",
-          "name": "Solidol grease ZH",
-          "rate": "0.15 kg",
-          "note": "For bearings"
+          "designation": "ГОСТ 4643-75",
+          "name": "Cotton cleaning rags",
+          "rate": "0.5 kg",
+          "note": "For cleaning and wiping parts per 1 repair"
         },
         {
-          "designation": "TU 2513-046-00152106-01",
-          "name": "Sealant Anaterm-1",
-          "rate": "0.02 kg",
-          "note": "For threaded connections"
+          "designation": "ГОСТ 3134-78",
+          "name": "White spirit (nefras-S4-155/200)",
+          "rate": "0.5 L",
+          "note": "For washing and degreasing parts"
+        },
+        {
+          "designation": "ТУ 0254-001-01234567",
+          "name": "High-temperature anti-friction grease",
+          "rate": "0.05 kg",
+          "note": "For stem thread and bonnet studs"
+        },
+        {
+          "designation": "ГОСТ 25593-83",
+          "name": "Diamond lapping paste ASM 28/20",
+          "rate": "0.03 kg",
+          "note": "For lapping valve seat and disc sealing surfaces"
+        },
+        {
+          "designation": "ГОСТ 10877-76",
+          "name": "Preservation oil K-17",
+          "rate": "0.15 kg",
+          "note": "For preservation of carbon steel bodies"
         }
       ]
     }
-  },
-  "contents": false,
-  "mk_repair": true,
-  "revision_sheet": true
+  }
 }

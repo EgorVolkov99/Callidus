@@ -1,0 +1,648 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "code": "AKKUYU_NPP",
+    "name": "АЭС «Аккую» (ВВЭР-1200, проект В-509)",
+    "description": "Четырёхблочная АЭС с РУ ВВЭР-1200 (проект В-509 серии АЭС-2006), 4 × 1200 МВт, пров. Мерсин, Турция. Кодирование KKS по соглашению AKU-AEB0001.",
+    "master_title": "nikimt",
+    "language": "rus-eng",
+    "render_backend": "word",
+    "issuing_org_code": "",
+    "plant_name_rus": "АЭС «АККУЮ» (энергоблоки 1, 2, 3, 4)",
+    "plant_name_eng": "AKKUYU NPP (Units 1, 2, 3, 4)",
+    "designation_masks": {},
+    "extra_config": {
+      "coding_standard": "KKS (VGB-B 105 E / VGB-B 106 E, AKU-AEB0001)",
+      "unit_prefixes": {
+        "station": ["00", "01-09"],
+        "paired_units": ["50", "60"],
+        "units": ["10", "20", "30", "40"],
+        "safety_channels": ["11-12", "21-22", "31-32", "41-42"],
+        "normal_dg": ["13", "23", "33", "43"]
+      },
+      "buildings": [
+        {"code": "10UJA-40UJA", "name_rus": "Здание реактора (ВЗО)", "name_eng": "Reactor Building (Inner Containment)", "zone": "ЗКД"},
+        {"code": "10UJB-40UJB", "name_rus": "Наружная защитная оболочка (НЗО)", "name_eng": "Outer Containment", "zone": "ЗКД"},
+        {"code": "10UJE-40UJE", "name_rus": "Камера паропроводов", "name_eng": "Main Steam Valve Chamber", "zone": "ЗСД"},
+        {"code": "10UJG-40UJG", "name_rus": "Транспортный портал здания реактора", "name_eng": "Reactor Building Transport Portal", "zone": "ЗСД"},
+        {"code": "10UKA-40UKA", "name_rus": "Помещения ЗКД в обстройке n0UJA", "name_eng": "Controlled Access Area Rooms in n0UJA", "zone": "ЗКД"},
+        {"code": "10UKC-40UKC", "name_rus": "Вспомогательное реакторное здание (ВРЗ)", "name_eng": "Nuclear Auxiliary Building", "zone": "ЗКД"},
+        {"code": "10UKD-40UKD", "name_rus": "Блочные сооружения группы UK (ДЭС 2000 кВт)", "name_eng": "Unit UK Group Facilities", "zone": "ЗСД"},
+        {"code": "10UBA-40UBA", "name_rus": "Здание электроснабжения нормальной эксплуатации (ЗЭНЭ)", "name_eng": "Normal Operation Electrical Building", "zone": "ЗСД"},
+        {"code": "10UBB-40UBB", "name_rus": "Помещения ЭО и СКУ НЭ в обстройке n0UJA", "name_eng": "Normal Operation Electrical & I&C Rooms", "zone": "ЗСД"},
+        {"code": "11-12UBP-41-42UBP", "name_rus": "Канальные электропомещения СБ (2 канала на блок)", "name_eng": "Safety Systems Electrical Channels", "zone": "ЗСД"},
+        {"code": "10UCB-40UCB", "name_rus": "Здание резервного пункта управления (РПУ)", "name_eng": "Emergency Control Room Building (ECR)", "zone": "ЗСД"},
+        {"code": "10UMA-40UMA", "name_rus": "Здание турбины (машзал Arabelle / GIGATOP)", "name_eng": "Turbine Building (Arabelle / GIGATOP)", "zone": "ЗСД"},
+        {"code": "10UMW-40UMW", "name_rus": "Сооружение бака аварийного слива масла", "name_eng": "Emergency Turbine Oil Drain Tank Structure", "zone": "ЗСД"},
+        {"code": "10UMX-40UMX", "name_rus": "Здание блочной обессоливающей установки (БОУ)", "name_eng": "Unit Demineralization Plant Building (UDP)", "zone": "ЗСД"},
+        {"code": "10UBF-40UBF", "name_rus": "Сооружение блочных трансформаторов", "name_eng": "Unit Transformer Area", "zone": "ЗСД"},
+        {"code": "11-12UBN-41-42UBN", "name_rus": "Здания РДЭС САЭ (2 канала на блок)", "name_eng": "Emergency Diesel Generator Buildings (2 trains)", "zone": "ЗСД"},
+        {"code": "13UBN-43UBN", "name_rus": "Здание РДЭС нормальной эксплуатации (СНЭ)", "name_eng": "Normal Operation Backup Diesel Generator Building", "zone": "ЗСД"},
+        {"code": "50UPC, 60UPC", "name_rus": "Морские водозаборные сооружения (блоки 1–2 и 3–4)", "name_eng": "Seawater Intake Structures (Units 1-2 & 3-4)", "zone": "ЗСД"},
+        {"code": "10UQA-40UQA", "name_rus": "Главная (береговая) насосная станция (БНС)", "name_eng": "Main Circulating Cooling Water Pump Station", "zone": "ЗСД"},
+        {"code": "11-12UQC-41-42UQC", "name_rus": "Насосные станции ответственных потребителей (НСОП)", "name_eng": "Essential Consumers Cooling Water Pump Stations", "zone": "ЗСД"},
+        {"code": "00UAB", "name_rus": "Здание КРУЭ 380/400 кВ", "name_eng": "380/400 kV GIS Building", "zone": "ЗСД"},
+        {"code": "00UAC", "name_rus": "Здание центрального щита управления ОРУ/КРУЭ", "name_eng": "Switchyard Control Building", "zone": "ЗСД"},
+        {"code": "07UBG", "name_rus": "Здание общестанционного КРУ 10 кВ", "name_eng": "Common Plant 10 kV Switchgear Building", "zone": "ЗСД"},
+        {"code": "00UFA", "name_rus": "Здание хранилища отработавшего ядерного топлива (ХОЯТ)", "name_eng": "Spent Nuclear Fuel Storage Building", "zone": "ЗКД"},
+        {"code": "00UFC", "name_rus": "Здание хранилища свежего топлива (ХСТ)", "name_eng": "Fresh Fuel Storage Building", "zone": "ЗКД"},
+        {"code": "00UKS", "name_rus": "Здание переработки и хранения РАО (ЗПХРО)", "name_eng": "Radioactive Waste Processing and Storage Building", "zone": "ЗКД"},
+        {"code": "00UKU", "name_rus": "Мастерские зоны контролируемого доступа (ЗКД)", "name_eng": "Controlled Access Area Workshops", "zone": "ЗКД"},
+        {"code": "00UKT", "name_rus": "Хранилище радиоактивных источников", "name_eng": "Radioactive Sources Storage", "zone": "ЗКД"},
+        {"code": "00UXA", "name_rus": "Опреснительная установка", "name_eng": "Desalination Plant", "zone": "ЗСД"},
+        {"code": "00UGD", "name_rus": "Здание химводоочистки / обессоливающей установки", "name_eng": "Chemical Water Treatment Building", "zone": "ЗСД"},
+        {"code": "03UGF", "name_rus": "Насосная станция противопожарного и техводоснабжения", "name_eng": "Firefighting and Service Water Pump Station", "zone": "ЗСД"},
+        {"code": "03UGG", "name_rus": "Насосная станция хозпитьевого водоснабжения", "name_eng": "Potable Water Pump Station", "zone": "ЗСД"},
+        {"code": "00USF", "name_rus": "Азотно-кислородная станция", "name_eng": "Nitrogen and Oxygen Station", "zone": "ЗСД"},
+        {"code": "00UTF", "name_rus": "Компрессорная станция", "name_eng": "Compressor Station", "zone": "ЗСД"},
+        {"code": "00UTH", "name_rus": "Пускорезервная котельная", "name_eng": "Start-up and Backup Boiler House", "zone": "ЗСД"},
+        {"code": "00UNA", "name_rus": "Теплораспределительный пункт", "name_eng": "Heat Distribution Point", "zone": "ЗСД"},
+        {"code": "00UEL", "name_rus": "Насосная станция дизтоплива и масел", "name_eng": "Diesel Fuel and Oil Pump Station", "zone": "ЗСД"},
+        {"code": "00UYB", "name_rus": "Санитарно-бытовой корпус ЗКД (санпропускник)", "name_eng": "Sanitary Access Building (CAA)", "zone": "ЗКД"},
+        {"code": "00UYC", "name_rus": "Административно-бытовой корпус (АБК) и узел связи", "name_eng": "Administration Building and Central Communications", "zone": "ЗСД"}
+      ]
+    }
+  },
+  "systems": [
+    {
+      "code": "J",
+      "name_rus": "Реакторная установка (В-509), первый контур и системы безопасности",
+      "name_eng": "Reactor Plant (V-509), Primary Circuit and Safety Systems",
+      "building_rus": "Комплекс здания реактора (10UJA–40UJA, 10UJB–40UJB)",
+      "building_eng": "Reactor Building Complex (10UJA–40UJA, 10UJB–40UJB)",
+      "children": [
+        {
+          "code": "JA",
+          "name_rus": "Реактор (JA)",
+          "name_eng": "Reactor (JA)",
+          "building_rus": "Здание реактора (10UJA–40UJA)",
+          "building_eng": "Reactor Building (10UJA–40UJA)",
+          "children": [
+            {"code": "JAA", "name_rus": "Корпус реактора (JAA)", "name_eng": "Reactor Pressure Vessel (JAA)", "building_rus": "Здание реактора (10UJA–40UJA)", "building_eng": "Reactor Building (10UJA–40UJA)"},
+            {"code": "JAB", "name_rus": "Верхний блок реактора (JAB)", "name_eng": "Reactor Upper Unit (JAB)", "building_rus": "Здание реактора (10UJA–40UJA)", "building_eng": "Reactor Building (10UJA–40UJA)"}
+          ]
+        },
+        {
+          "code": "JD",
+          "name_rus": "СУЗ и защита реактора (JD)",
+          "name_eng": "Control and Protection System (JD)",
+          "building_rus": "Здание реактора (10UJA–40UJA), n0UBB, n1-n2UBP, n0UCB",
+          "building_eng": "Reactor Building (10UJA–40UJA), n0UBB, n1-n2UBP, n0UCB",
+          "children": [
+            {"code": "JDA", "name_rus": "Система приводов СУЗ (JDA)", "name_eng": "Control Rod Drive System (JDA)", "building_rus": "Здание реактора (10UJA–40UJA)", "building_eng": "Reactor Building (10UJA–40UJA)"},
+            {"code": "JDK", "name_rus": "Система аварийной защиты реактора (JDK)", "name_eng": "Reactor Emergency Protection System (JDK)", "building_rus": "10UJA–40UJA, n1-n2UBP, n0UCB", "building_eng": "10UJA–40UJA, n1-n2UBP, n0UCB"},
+            {"code": "JDY", "name_rus": "Система группового и индивидуального управления СУЗ (JDY)", "name_eng": "Group and Individual Control System (JDY)", "building_rus": "n0UBB, n1-n2UBP, n0UCB", "building_eng": "n0UBB, n1-n2UBP, n0UCB"}
+          ]
+        },
+        {
+          "code": "JE",
+          "name_rus": "Первый контур РУ (JE)",
+          "name_eng": "Reactor Coolant System / Primary Circuit (JE)",
+          "building_rus": "Здание реактора (10UJA–40UJA)",
+          "building_eng": "Reactor Building (10UJA–40UJA)",
+          "children": [
+            {"code": "JEA", "name_rus": "Система парогенераторов (JEA)", "name_eng": "Steam Generator System (JEA)", "building_rus": "Здание реактора (10UJA–40UJA)", "building_eng": "Reactor Building (10UJA–40UJA)"},
+            {"code": "JEB", "name_rus": "Система главных циркуляционных насосных агрегатов ГЦНА (JEB)", "name_eng": "Reactor Coolant Pump System (JEB)", "building_rus": "Здание реактора (10UJA–40UJA)", "building_eng": "Reactor Building (10UJA–40UJA)"},
+            {"code": "JEC", "name_rus": "Главные циркуляционные трубопроводы ГЦК (JEC)", "name_eng": "Main Coolant Pipelines (JEC)", "building_rus": "Здание реактора (10UJA–40UJA)", "building_eng": "Reactor Building (10UJA–40UJA)"},
+            {"code": "JEF", "name_rus": "Система компенсации давления с впрыском (JEF)", "name_eng": "Pressurizer and Spray System (JEF)", "building_rus": "Здание реактора (10UJA–40UJA)", "building_eng": "Reactor Building (10UJA–40UJA)"}
+          ]
+        },
+        {
+          "code": "JK",
+          "name_rus": "Контроль и диагностика РУ (JK, JY)",
+          "name_eng": "Reactor Plant Monitoring and Diagnostics (JK, JY)",
+          "building_rus": "10UJA–40UJA, n0UBA, n0UBB, n1-n2UBP",
+          "building_eng": "10UJA–40UJA, n0UBA, n0UBB, n1-n2UBP",
+          "children": [
+            {"code": "JKT", "name_rus": "Аппаратура контроля нейтронного потока АКНП (JKT)", "name_eng": "Ex-core Neutron Flux Monitoring System (JKT)", "building_rus": "10UJA–40UJA, n1-n2UBP", "building_eng": "10UJA–40UJA, n1-n2UBP"},
+            {"code": "JKU", "name_rus": "Система контроля герметичности оболочек твэлов КГО (JKU)", "name_eng": "Fuel Cladding Integrity Monitoring System (JKU)", "building_rus": "10UJA–40UJA, n0UKC", "building_eng": "10UJA–40UJA, n0UKC"},
+            {"code": "JYF", "name_rus": "Система обнаружения свободных предметов (JYF)", "name_eng": "Loose Parts Monitoring System (JYF)", "building_rus": "10UJA–40UJA, n0UBB", "building_eng": "10UJA–40UJA, n0UBB"},
+            {"code": "JYG", "name_rus": "Система виброконтроля оборудования РУ (JYG)", "name_eng": "Vibration Monitoring System (JYG)", "building_rus": "10UJA–40UJA, n0UBB", "building_eng": "10UJA–40UJA, n0UBB"}
+          ]
+        },
+        {
+          "code": "JM",
+          "name_rus": "Локализующие системы безопасности (JM)",
+          "name_eng": "Containment and Confining Safety Systems (JM)",
+          "building_rus": "10UJA–40UJA, 10UJB–40UJB",
+          "building_eng": "10UJA–40UJA, 10UJB–40UJB",
+          "children": [
+            {"code": "JMA", "name_rus": "Защитная оболочка (JMA)", "name_eng": "Containment Vessel (JMA)", "building_rus": "10UJA–40UJA, 10UJB–40UJB", "building_eng": "10UJA–40UJA, 10UJB–40UJB"},
+            {"code": "JME", "name_rus": "Транспортный шлюз (JME)", "name_eng": "Equipment Hatch / Transport Airlock (JME)", "building_rus": "10UJA–40UJA", "building_eng": "10UJA–40UJA"},
+            {"code": "JMF", "name_rus": "Основной шлюз персонала (JMF)", "name_eng": "Main Personnel Airlock (JMF)", "building_rus": "10UJA–40UJA", "building_eng": "10UJA–40UJA"},
+            {"code": "JMG", "name_rus": "Аварийный шлюз (JMG)", "name_eng": "Emergency Airlock (JMG)", "building_rus": "10UJA–40UJA", "building_eng": "10UJA–40UJA"},
+            {"code": "JMK", "name_rus": "Трубные герметичные проходки (JMK)", "name_eng": "Containment Pipe Penetrations (JMK)", "building_rus": "10UJA–40UJA", "building_eng": "10UJA–40UJA"},
+            {"code": "JML", "name_rus": "Кабельные герметичные проходки (JML)", "name_eng": "Containment Electrical Penetrations (JML)", "building_rus": "10UJA–40UJA", "building_eng": "10UJA–40UJA"},
+            {"code": "JMN", "name_rus": "Спринклерная система (JMN / JMN80)", "name_eng": "Containment Spray System (JMN / JMN80)", "building_rus": "10UJA–40UJA", "building_eng": "10UJA–40UJA"},
+            {"code": "JMT", "name_rus": "Система аварийного удаления водорода (JMT)", "name_eng": "Emergency Hydrogen Removal System (JMT)", "building_rus": "10UJA–40UJA", "building_eng": "10UJA–40UJA"},
+            {"code": "JMU", "name_rus": "Система контроля концентрации водорода (JMU)", "name_eng": "Hydrogen Concentration Monitoring System (JMU)", "building_rus": "10UJA–40UJA", "building_eng": "10UJA–40UJA"},
+            {"code": "JMY", "name_rus": "Система контроля и защиты защитной оболочки (JMY / JMY10)", "name_eng": "Containment Monitoring and Protection System (JMY)", "building_rus": "10UJA–40UJA, 10UJB–40UJB", "building_eng": "10UJA–40UJA, 10UJB–40UJB"}
+          ]
+        },
+        {
+          "code": "JN",
+          "name_rus": "Защитные системы безопасности — САОЗ и СПОТ (JN)",
+          "name_eng": "Emergency Core Cooling and Passive Heat Removal Systems (JN)",
+          "building_rus": "10UJA–40UJA, 10UJB–40UJB, 10UJE–40UJE",
+          "building_eng": "10UJA–40UJA, 10UJB–40UJB, 10UJE–40UJE",
+          "children": [
+            {"code": "JNA", "name_rus": "Система аварийного и планового расхолаживания 1-го контура и охлаждения БВ (JNA)", "name_eng": "Emergency and Planned Primary Cooldown and SFP Cooling System (JNA)", "building_rus": "Здание реактора (10UJA–40UJA)", "building_eng": "Reactor Building (10UJA–40UJA)"},
+            {"code": "JNB10", "name_rus": "Система аварийного расхолаживания парогенераторов (JNB10)", "name_eng": "Emergency Steam Generator Cooldown System (JNB10)", "building_rus": "10UJA–40UJA, 10UJE–40UJE", "building_eng": "10UJA–40UJA, 10UJE–40UJE"},
+            {"code": "JNB50", "name_rus": "Система пассивного отвода тепла от ПГ СПОТ (JNB50)", "name_eng": "Passive Heat Removal System PHRS (JNB50)", "building_rus": "10UJB–40UJB, 10UJE–40UJE", "building_eng": "10UJB–40UJB, 10UJE–40UJE"},
+            {"code": "JND", "name_rus": "Система аварийного ввода бора (JND)", "name_eng": "Emergency Boron Injection System (JND)", "building_rus": "Здание реактора (10UJA–40UJA)", "building_eng": "Reactor Building (10UJA–40UJA)"},
+            {"code": "JNG10", "name_rus": "Гидроёмкости САОЗ 2-й и 3-й ступеней (JNG10)", "name_eng": "ECCS Hydroaccumulators Stage 2 and Stage 3 (JNG10)", "building_rus": "Здание реактора (10UJA–40UJA)", "building_eng": "Reactor Building (10UJA–40UJA)"},
+            {"code": "JNK", "name_rus": "Система хранения борированной воды (JNK)", "name_eng": "Borated Water Storage System (JNK)", "building_rus": "Здание реактора (10UJA–40UJA)", "building_eng": "Reactor Building (10UJA–40UJA)"}
+          ]
+        }
+      ]
+    },
+    {
+      "code": "F",
+      "name_rus": "Обращение с ядерным топливом",
+      "name_eng": "Nuclear Fuel Handling and Storage",
+      "building_rus": "10UJA–40UJA, 00UFC, 00UFA",
+      "building_eng": "10UJA–40UJA, 00UFC, 00UFA",
+      "children": [
+        {
+          "code": "FA",
+          "name_rus": "Хранение ядерного топлива и бассейн выдержки (FA)",
+          "name_eng": "Nuclear Fuel Storage and Spent Fuel Pool (FA)",
+          "building_rus": "10UJA–40UJA, 00UFC, 00UFA",
+          "building_eng": "10UJA–40UJA, 00UFC, 00UFA",
+          "children": [
+            {"code": "FAA", "name_rus": "Система хранения свежего топлива (FAA)", "name_eng": "Fresh Fuel Storage System (FAA)", "building_rus": "Хранилище свежего топлива (00UFC)", "building_eng": "Fresh Fuel Storage Building (00UFC)"},
+            {"code": "FAB", "name_rus": "Система хранения ОЯТ в здании реактора (FAB)", "name_eng": "In-containment Spent Fuel Storage (FAB)", "building_rus": "Здание реактора (10UJA–40UJA)", "building_eng": "Reactor Building (10UJA–40UJA)"},
+            {"code": "FAC", "name_rus": "Система хранения ОЯТ вне здания реактора (FAC)", "name_eng": "Station Spent Fuel Storage System (FAC)", "building_rus": "Хранилище ОЯТ (00UFA)", "building_eng": "Spent Fuel Storage Building (00UFA)"},
+            {"code": "FAK", "name_rus": "Трубопроводы и охлаждение бассейна выдержки (FAK / FAK10)", "name_eng": "Spent Fuel Pool Cooling and Piping (FAK / FAK10)", "building_rus": "Здание реактора (10UJA–40UJA)", "building_eng": "Reactor Building (10UJA–40UJA)"},
+            {"code": "FAL", "name_rus": "Система очистки воды бассейна выдержки (FAL)", "name_eng": "Spent Fuel Pool Water Purification System (FAL)", "building_rus": "Здание реактора (10UJA–40UJA)", "building_eng": "Reactor Building (10UJA–40UJA)"}
+          ]
+        },
+        {
+          "code": "FB",
+          "name_rus": "Инспекция и ремонт ТВС (FB)",
+          "name_eng": "Fuel Assembly Inspection and Maintenance (FB)",
+          "building_rus": "10UJA–40UJA",
+          "building_eng": "10UJA–40UJA",
+          "children": [
+            {"code": "FBA", "name_rus": "Стенд контроля герметичности ТВС (FBA / FBA50)", "name_eng": "Fuel Assembly Sipping Test System (FBA / FBA50)", "building_rus": "Здание реактора (10UJA–40UJA)", "building_eng": "Reactor Building (10UJA–40UJA)"},
+            {"code": "FBB", "name_rus": "Оборудование ремонта ТВС (FBB)", "name_eng": "Fuel Assembly Repair Equipment (FBB)", "building_rus": "Здание реактора (10UJA–40UJA)", "building_eng": "Reactor Building (10UJA–40UJA)"},
+            {"code": "FBC", "name_rus": "Система очистки ТВС (FBC)", "name_eng": "Fuel Assembly Cleaning System (FBC)", "building_rus": "Здание реактора (10UJA–40UJA)", "building_eng": "Reactor Building (10UJA–40UJA)"}
+          ]
+        },
+        {
+          "code": "FC",
+          "name_rus": "Перегрузка и транспортировка ТВС (FC)",
+          "name_eng": "Fuel Refueling and Transport (FC)",
+          "building_rus": "10UJA–40UJA",
+          "building_eng": "10UJA–40UJA",
+          "children": [
+            {"code": "FCB", "name_rus": "Перегрузочная машина (FCB)", "name_eng": "Refueling Machine (FCB)", "building_rus": "Здание реактора (10UJA–40UJA)", "building_eng": "Reactor Building (10UJA–40UJA)"},
+            {"code": "FCC", "name_rus": "Система шлюзования и перемещения ТВС (FCC / FCF / FCJ)", "name_eng": "Fuel Transfer and Handling System (FCC / FCF / FCJ)", "building_rus": "Здание реактора (10UJA–40UJA)", "building_eng": "Reactor Building (10UJA–40UJA)"}
+          ]
+        }
+      ]
+    },
+    {
+      "code": "K",
+      "name_rus": "Вспомогательные системы РУ, спецвентиляция и обращение с РАО",
+      "name_eng": "Nuclear Auxiliary Systems, CAA Ventilation and Radwaste Management",
+      "building_rus": "10UJA–40UJA, 10UKA–40UKA, 10UKC–40UKC, 00UKS",
+      "building_eng": "10UJA–40UJA, 10UKA–40UKA, 10UKC–40UKC, 00UKS",
+      "children": [
+        {
+          "code": "KA",
+          "name_rus": "Промежуточное охлаждение ЯО (KA)",
+          "name_eng": "Component Cooling Water System of Nuclear Island (KA)",
+          "building_rus": "Здание реактора (10UJA–40UJA)",
+          "building_eng": "Reactor Building (10UJA–40UJA)",
+          "children": [
+            {"code": "KAA", "name_rus": "Система промежуточного охлаждения ответственных потребителей в n0UJA (KAA)", "name_eng": "Essential Consumers Intermediate Cooling System (KAA)", "building_rus": "Здание реактора (10UJA–40UJA)", "building_eng": "Reactor Building (10UJA–40UJA)"},
+            {"code": "KAB", "name_rus": "Смежная система охлаждения ЯО (KAB)", "name_eng": "Auxiliary Nuclear Island Cooling System (KAB)", "building_rus": "Здание реактора (10UJA–40UJA)", "building_eng": "Reactor Building (10UJA–40UJA)"}
+          ]
+        },
+        {
+          "code": "KB",
+          "name_rus": "Подпитка, борное регулирование и СВО (KB)",
+          "name_eng": "Make-up, Boron Control and Coolant Purification (KB)",
+          "building_rus": "Вспомогательное реакторное здание (10UKC–40UKC), 10UJA–40UJA",
+          "building_eng": "Nuclear Auxiliary Building (10UKC–40UKC), 10UJA–40UJA",
+          "children": [
+            {"code": "KBA", "name_rus": "Система подпитки-продувки и химического контроля (KBA)", "name_eng": "Make-up, Blowdown and Chemical Control System (KBA)", "building_rus": "10UKC–40UKC, 10UJA–40UJA", "building_eng": "10UKC–40UKC, 10UJA–40UJA"},
+            {"code": "KBB", "name_rus": "Система хранения теплоносителя рабочего качества (KBB)", "name_eng": "Primary Coolant Storage System (KBB)", "building_rus": "Вспомогательное реакторное здание (10UKC–40UKC)", "building_eng": "Nuclear Auxiliary Building (10UKC–40UKC)"},
+            {"code": "KBC10", "name_rus": "Система дистиллята первого контура (KBC10)", "name_eng": "Primary Distillate System (KBC10)", "building_rus": "Вспомогательное реакторное здание (10UKC–40UKC)", "building_eng": "Nuclear Auxiliary Building (10UKC–40UKC)"},
+            {"code": "KBC40", "name_rus": "Система борного концентрата (KBC40)", "name_eng": "Boric Acid Concentrate System (KBC40)", "building_rus": "Вспомогательное реакторное здание (10UKC–40UKC)", "building_eng": "Nuclear Auxiliary Building (10UKC–40UKC)"},
+            {"code": "KBD", "name_rus": "Система ввода химических реагентов в 1-й контур (KBD)", "name_eng": "Primary Chemical Reagent Dosing System (KBD)", "building_rus": "Вспомогательное реакторное здание (10UKC–40UKC)", "building_eng": "Nuclear Auxiliary Building (10UKC–40UKC)"},
+            {"code": "KBE", "name_rus": "Вспомогательная система 1-го контура (KBE)", "name_eng": "Primary Circuit Auxiliary System (KBE)", "building_rus": "10UKC–40UKC", "building_eng": "10UKC–40UKC"},
+            {"code": "KBF", "name_rus": "Система очистки теплоносителя 1-го контура СВО (KBF)", "name_eng": "Primary Coolant Purification System (KBF)", "building_rus": "Вспомогательное реакторное здание (10UKC–40UKC)", "building_eng": "Nuclear Auxiliary Building (10UKC–40UKC)"},
+            {"code": "KBH", "name_rus": "Система очистки воды бассейна выдержки и баков запаса (KBH)", "name_eng": "SFP and Storage Tank Water Purification System (KBH)", "building_rus": "Вспомогательное реакторное здание (10UKC–40UKC)", "building_eng": "Nuclear Auxiliary Building (10UKC–40UKC)"}
+          ]
+        },
+        {
+          "code": "KL",
+          "name_rus": "Специальная вентиляция ЗКД (KL)",
+          "name_eng": "Controlled Access Area Ventilation Systems (KL)",
+          "building_rus": "10UJA–40UJA, 10UJB–40UJB, 10UKA–40UKA, 10UKC–40UKC, 00UKU",
+          "building_eng": "10UJA–40UJA, 10UJB–40UJB, 10UKA–40UKA, 10UKC–40UKC, 00UKU",
+          "children": [
+            {"code": "KLA", "name_rus": "Вентиляция здания реактора n0UJA (KLA)", "name_eng": "Reactor Building n0UJA Ventilation (KLA)", "building_rus": "10UJA–40UJA", "building_eng": "10UJA–40UJA"},
+            {"code": "KLB", "name_rus": "Вентиляция межоболочечного пространства n0UJB (KLB)", "name_eng": "Annulus Ventilation System n0UJB (KLB)", "building_rus": "10UJB–40UJB", "building_eng": "10UJB–40UJB"},
+            {"code": "KLC", "name_rus": "Вентиляция помещений ЗКД n0UKA (KLC)", "name_eng": "CAA Rooms n0UKA Ventilation (KLC)", "building_rus": "10UKA–40UKA", "building_eng": "10UKA–40UKA"},
+            {"code": "KLE", "name_rus": "Вентиляция ВРЗ n0UKC и мастерских ЗКД 00UKU (KLE)", "name_eng": "NAB n0UKC and CAA Workshops 00UKU Ventilation (KLE)", "building_rus": "10UKC–40UKC, 00UKU", "building_eng": "10UKC–40UKC, 00UKU"},
+            {"code": "KLF", "name_rus": "Смежная система спецвентиляции ЗКД (KLF)", "name_eng": "Auxiliary CAA Ventilation System (KLF)", "building_rus": "Здания ЗКД", "building_eng": "CAA Buildings"}
+          ]
+        },
+        {
+          "code": "KP",
+          "name_rus": "Обращение с жидкими, газообразными и твёрдыми РАО (KP, KR)",
+          "name_eng": "Liquid, Gaseous and Solid Radioactive Waste Treatment (KP, KR)",
+          "building_rus": "10UKC–40UKC, Здание переработки и хранения РАО (00UKS)",
+          "building_eng": "10UKC–40UKC, Radwaste Processing Building (00UKS)",
+          "children": [
+            {"code": "KPA10", "name_rus": "Система сортировки твёрдых РАО (KPA10)", "name_eng": "Solid Radwaste Sorting System (KPA10)", "building_rus": "ЗПХРО (00UKS)", "building_eng": "Radwaste Building (00UKS)"},
+            {"code": "KPC", "name_rus": "Система цементирования РАО (KPC)", "name_eng": "Radwaste Cementation System (KPC)", "building_rus": "ЗПХРО (00UKS)", "building_eng": "Radwaste Building (00UKS)"},
+            {"code": "KPE", "name_rus": "Система хранения твёрдых РАО (KPE / KPE10)", "name_eng": "Solid Radwaste Storage System (KPE / KPE10)", "building_rus": "ЗПХРО (00UKS)", "building_eng": "Radwaste Building (00UKS)"},
+            {"code": "KPF10", "name_rus": "Система сбора трапных вод и спецканализации (KPF10)", "name_eng": "Active Floor Drains and Special Sewerage System (KPF10)", "building_rus": "10UKC–40UKC, 10UJA–40UJA", "building_eng": "10UKC–40UKC, 10UJA–40UJA"},
+            {"code": "00KPG", "name_rus": "Система концентрирования ЖРО (00KPG)", "name_eng": "Liquid Radwaste Concentration System (00KPG)", "building_rus": "ЗПХРО (00UKS)", "building_eng": "Radwaste Building (00UKS)"},
+            {"code": "KPJ", "name_rus": "Система вспомогательного дистиллята и малосолевых стоков (KPJ)", "name_eng": "Auxiliary Distillate and Low-Salt Drains System (KPJ)", "building_rus": "10UKC–40UKC, 00UKS", "building_eng": "10UKC–40UKC, 00UKS"},
+            {"code": "KPK", "name_rus": "Система промежуточного хранения ЖРО (KPK)", "name_eng": "Liquid Radwaste Intermediate Storage System (KPK)", "building_rus": "ЗПХРО (00UKS)", "building_eng": "Radwaste Building (00UKS)"},
+            {"code": "KPL", "name_rus": "Система сжигания водорода технологических сдувок (KPL)", "name_eng": "Process Off-gas Hydrogen Recombination System (KPL)", "building_rus": "10UKC–40UKC", "building_eng": "10UKC–40UKC"},
+            {"code": "KPM", "name_rus": "Система радиоактивных технологических сдувок (KPM)", "name_eng": "Radioactive Gas Venting System (KPM)", "building_rus": "10UKC–40UKC, 10UJA–40UJA", "building_eng": "10UKC–40UKC, 10UJA–40UJA"},
+            {"code": "KRA10", "name_rus": "Система подачи азота на сдувки в n0UJA (KRA10)", "name_eng": "Nitrogen Supply for Venting in n0UJA (KRA10)", "building_rus": "10UJA–40UJA", "building_eng": "10UJA–40UJA"}
+          ]
+        }
+      ]
+    },
+    {
+      "code": "L",
+      "name_rus": "Пароводяной тракт второго контура и БОУ",
+      "name_eng": "Secondary Steam-Water Cycle and Condensate Polishing",
+      "building_rus": "10UJE–40UJE, 10UMA–40UMA, 10UMX–40UMX",
+      "building_eng": "10UJE–40UJE, 10UMA–40UMA, 10UMX–40UMX",
+      "children": [
+        {
+          "code": "LA",
+          "name_rus": "Питательная вода второго контура (LA)",
+          "name_eng": "Feedwater System (LA)",
+          "building_rus": "Здание турбины (10UMA–40UMA), 10UJE–40UJE",
+          "building_eng": "Turbine Building (10UMA–40UMA), 10UJE–40UJE",
+          "children": [
+            {"code": "LAA", "name_rus": "Система сбора и деаэрации питательной воды (LAA)", "name_eng": "Feedwater Storage and Deaeration System (LAA)", "building_rus": "10UMA–40UMA", "building_eng": "10UMA–40UMA"},
+            {"code": "LAB", "name_rus": "Главные трубопроводы питательной воды (LAB)", "name_eng": "Main Feedwater Piping System (LAB)", "building_rus": "10UMA–40UMA, 10UJE–40UJE", "building_eng": "10UMA–40UMA, 10UJE–40UJE"},
+            {"code": "LAC", "name_rus": "Система главных питательных насосов (LAC)", "name_eng": "Main Feedwater Pump System (LAC)", "building_rus": "10UMA–40UMA", "building_eng": "10UMA–40UMA"},
+            {"code": "LAD", "name_rus": "Система регенерации высокого давления ПВД (LAD)", "name_eng": "HP Feedwater Heating System (LAD)", "building_rus": "10UMA–40UMA", "building_eng": "10UMA–40UMA"},
+            {"code": "LAH", "name_rus": "Система вспомогательной питательной воды (LAH)", "name_eng": "Auxiliary Feedwater Piping System (LAH)", "building_rus": "10UMA–40UMA, 10UJE–40UJE", "building_eng": "10UMA–40UMA, 10UJE–40UJE"},
+            {"code": "LAJ", "name_rus": "Система вспомогательных питательных насосов (LAJ)", "name_eng": "Auxiliary Feedwater Pump System (LAJ)", "building_rus": "10UMA–40UMA", "building_eng": "10UMA–40UMA"},
+            {"code": "LAV", "name_rus": "Маслосистема смазки питательных насосов (LAV)", "name_eng": "Feedwater Pump Lube Oil System (LAV)", "building_rus": "10UMA–40UMA", "building_eng": "10UMA–40UMA"}
+          ]
+        },
+        {
+          "code": "LB",
+          "name_rus": "Паропроводы второго контура (LB)",
+          "name_eng": "Steam Systems (LB)",
+          "building_rus": "10UJE–40UJE, 10UMA–40UMA",
+          "building_eng": "10UJE–40UJE, 10UMA–40UMA",
+          "children": [
+            {"code": "LBA10", "name_rus": "Главные паропроводы свежего пара (LBA10)", "name_eng": "Main Steam Piping System (LBA10)", "building_rus": "10UJE–40UJE, 10UMA–40UMA", "building_eng": "10UJE–40UJE, 10UMA–40UMA"},
+            {"code": "LBB", "name_rus": "Паропроводы горячего промперегрева от СПП к ЧСД (LBB)", "name_eng": "Hot Reheat Steam Piping (LBB)", "building_rus": "10UMA–40UMA", "building_eng": "10UMA–40UMA"},
+            {"code": "LBC", "name_rus": "Паропроводы холодного промперегрева от ЧВД к СПП (LBC)", "name_eng": "Cold Reheat Steam Piping (LBC)", "building_rus": "10UMA–40UMA", "building_eng": "10UMA–40UMA"},
+            {"code": "LBG", "name_rus": "Система вспомогательного пара (LBG / LBG10 / LBG80)", "name_eng": "Auxiliary Steam System (LBG / LBG10 / LBG80)", "building_rus": "10UMA–40UMA, 00UKU, 00UKS, 00UYB", "building_eng": "10UMA–40UMA, 00UKU, 00UKS, 00UYB"},
+            {"code": "LBS", "name_rus": "Система отборов пара низкого давления (LBS)", "name_eng": "LP Extraction Steam System (LBS)", "building_rus": "10UMA–40UMA", "building_eng": "10UMA–40UMA"},
+            {"code": "LBW", "name_rus": "Система уплотнений паровой турбины (LBW)", "name_eng": "Turbine Gland Seal Steam System (LBW)", "building_rus": "10UMA–40UMA", "building_eng": "10UMA–40UMA"}
+          ]
+        },
+        {
+          "code": "LC",
+          "name_rus": "Конденсат, продувка ПГ и БОУ (LC, LD)",
+          "name_eng": "Condensate, SG Blowdown and Polishing Systems (LC, LD)",
+          "building_rus": "10UMA–40UMA, 10UMX–40UMX",
+          "building_eng": "10UMA–40UMA, 10UMX–40UMX",
+          "children": [
+            {"code": "LCA", "name_rus": "Трубопроводы основного конденсата (LCA / LCA90)", "name_eng": "Main Condensate Piping System (LCA / LCA90)", "building_rus": "10UMA–40UMA", "building_eng": "10UMA–40UMA"},
+            {"code": "LCB", "name_rus": "Система главных конденсатных насосов (LCB)", "name_eng": "Main Condensate Pump System (LCB)", "building_rus": "10UMA–40UMA", "building_eng": "10UMA–40UMA"},
+            {"code": "LCC", "name_rus": "Система регенерации низкого давления ПНД (LCC)", "name_eng": "LP Condensate Heating System (LCC)", "building_rus": "10UMA–40UMA", "building_eng": "10UMA–40UMA"},
+            {"code": "LCE", "name_rus": "Подсистема тракта основного конденсата (LCE)", "name_eng": "Main Condensate Path Subsystem (LCE)", "building_rus": "10UMA–40UMA", "building_eng": "10UMA–40UMA"},
+            {"code": "LCQ10", "name_rus": "Система продувки парогенераторов (LCQ10)", "name_eng": "Steam Generator Blowdown System (LCQ10)", "building_rus": "10UJA–40UJA, 10UMA–40UMA", "building_eng": "10UJA–40UJA, 10UMA–40UMA"},
+            {"code": "LCT", "name_rus": "Сепаратор-пароперегреватель СПП (LCT)", "name_eng": "Moisture Separator Reheater MSR (LCT)", "building_rus": "10UMA–40UMA", "building_eng": "10UMA–40UMA"},
+            {"code": "LCU", "name_rus": "Система добавочной воды второго контура (LCU)", "name_eng": "Secondary Make-up Water System (LCU)", "building_rus": "10UMA–40UMA", "building_eng": "10UMA–40UMA"},
+            {"code": "LCW", "name_rus": "Система гидрозатворов конденсатного тракта (LCW)", "name_eng": "Condensate Sealing Water System (LCW)", "building_rus": "10UMA–40UMA", "building_eng": "10UMA–40UMA"},
+            {"code": "LDB", "name_rus": "Блочная обессоливающая установка БОУ (LDB)", "name_eng": "Unit Demineralization Plant UDP (LDB)", "building_rus": "Здание БОУ (10UMX–40UMX)", "building_eng": "UDP Building (10UMX–40UMX)"}
+          ]
+        }
+      ]
+    },
+    {
+      "code": "M",
+      "name_rus": "Турбоагрегат Arabelle и турбогенератор GIGATOP",
+      "name_eng": "Arabelle Steam Turbine and GIGATOP Generator",
+      "building_rus": "Здание турбины (10UMA–40UMA), 10UMW–40UMW",
+      "building_eng": "Turbine Building (10UMA–40UMA), 10UMW–40UMW",
+      "children": [
+        {
+          "code": "MA",
+          "name_rus": "Паровая турбина Arabelle и конденсационная установка (MA)",
+          "name_eng": "Arabelle Steam Turbine and Condensing Plant (MA)",
+          "building_rus": "Здание турбины (10UMA–40UMA), 10UMW–40UMW",
+          "building_eng": "Turbine Building (10UMA–40UMA), 10UMW–40UMW",
+          "children": [
+            {"code": "MAA", "name_rus": "Цилиндр высокого и среднего давления — ЧВД (MAA)", "name_eng": "Combined HP/IP Cylinder — HP Section (MAA)", "building_rus": "10UMA–40UMA", "building_eng": "10UMA–40UMA"},
+            {"code": "MAB", "name_rus": "Цилиндр высокого и среднего давления — ЧСД (MAB)", "name_eng": "Combined HP/IP Cylinder — IP Section (MAB)", "building_rus": "10UMA–40UMA", "building_eng": "10UMA–40UMA"},
+            {"code": "MAC", "name_rus": "Цилиндры низкого давления ЦНД (MAC)", "name_eng": "LP Turbine Cylinders (MAC)", "building_rus": "10UMA–40UMA", "building_eng": "10UMA–40UMA"},
+            {"code": "MAD", "name_rus": "Подшипники турбины (MAD)", "name_eng": "Turbine Bearings (MAD)", "building_rus": "10UMA–40UMA", "building_eng": "10UMA–40UMA"},
+            {"code": "MAG", "name_rus": "Конденсационная установка турбины (MAG)", "name_eng": "Main Condensing System (MAG)", "building_rus": "10UMA–40UMA", "building_eng": "10UMA–40UMA"},
+            {"code": "MAJ", "name_rus": "Система вакуумирования главного конденсатора (MAJ)", "name_eng": "Condenser Evacuation / Vacuum System (MAJ)", "building_rus": "10UMA–40UMA", "building_eng": "10UMA–40UMA"},
+            {"code": "MAK", "name_rus": "Валоповоротное устройство (MAK)", "name_eng": "Turbine Turning Gear (MAK)", "building_rus": "10UMA–40UMA", "building_eng": "10UMA–40UMA"},
+            {"code": "MAL", "name_rus": "Система дренажей турбоустановки (MAL)", "name_eng": "Turbine Drain System (MAL)", "building_rus": "10UMA–40UMA", "building_eng": "10UMA–40UMA"},
+            {"code": "MAN", "name_rus": "Байпасная система турбины БРУ-К (MAN)", "name_eng": "Turbine Bypass System (MAN)", "building_rus": "10UMA–40UMA", "building_eng": "10UMA–40UMA"},
+            {"code": "MAV", "name_rus": "Маслосистема смазки турбины и аварийного слива (MAV)", "name_eng": "Turbine Lube Oil and Emergency Drain System (MAV)", "building_rus": "10UMA–40UMA, 10UMW–40UMW", "building_eng": "10UMA–40UMA, 10UMW–40UMW"},
+            {"code": "MAX", "name_rus": "Маслосистема регулирования турбины (MAX)", "name_eng": "Turbine Control Fluid System (MAX)", "building_rus": "10UMA–40UMA", "building_eng": "10UMA–40UMA"},
+            {"code": "MAY", "name_rus": "Система контроля и защиты турбины (MAY)", "name_eng": "Turbine Control and Protection System (MAY)", "building_rus": "10UMA–40UMA", "building_eng": "10UMA–40UMA"}
+          ]
+        },
+        {
+          "code": "MK",
+          "name_rus": "Турбогенератор GIGATOP 4-Pole (MK)",
+          "name_eng": "GIGATOP 4-Pole Turbogenerator (MK)",
+          "building_rus": "Здание турбины (10UMA–40UMA)",
+          "building_eng": "Turbine Building (10UMA–40UMA)",
+          "children": [
+            {"code": "MKA", "name_rus": "Турбогенератор (MKA)", "name_eng": "Turbogenerator (MKA)", "building_rus": "10UMA–40UMA", "building_eng": "10UMA–40UMA"},
+            {"code": "MKC", "name_rus": "Бесщеточная система возбуждения (MKC)", "name_eng": "Brushless Excitation System (MKC)", "building_rus": "10UMA–40UMA", "building_eng": "10UMA–40UMA"},
+            {"code": "MKF", "name_rus": "Система водяного охлаждения обмотки статора (MKF)", "name_eng": "Stator Winding Water Cooling System (MKF)", "building_rus": "10UMA–40UMA", "building_eng": "10UMA–40UMA"},
+            {"code": "MKG", "name_rus": "Система газового (водородного) охлаждения генератора (MKG)", "name_eng": "Generator Gas Cooling System (MKG)", "building_rus": "10UMA–40UMA", "building_eng": "10UMA–40UMA"},
+            {"code": "MKW", "name_rus": "Система маслоснабжения уплотнений вала генератора (MKW)", "name_eng": "Generator Shaft Seal Oil System (MKW)", "building_rus": "10UMA–40UMA", "building_eng": "10UMA–40UMA"}
+          ]
+        }
+      ]
+    },
+    {
+      "code": "P",
+      "name_rus": "Циркуляционное (морское) и техническое водоснабжение",
+      "name_eng": "Circulating Seawater and Service Cooling Water Systems",
+      "building_rus": "50/60UPC, 10UQA–40UQA, 11-12UQC–41-42UQC",
+      "building_eng": "50/60UPC, 10UQA–40UQA, 11-12UQC–41-42UQC",
+      "children": [
+        {
+          "code": "PA",
+          "name_rus": "Циркуляционное морское охлаждение конденсатора (PA, PB)",
+          "name_eng": "Main Circulating Seawater Cooling System (PA, PB)",
+          "building_rus": "50/60UPC, 10UQA–40UQA, 10UMA–40UMA",
+          "building_eng": "50/60UPC, 10UQA–40UQA, 10UMA–40UMA",
+          "children": [
+            {"code": "PAA", "name_rus": "Система механической очистки морской воды (PAA)", "name_eng": "Seawater Mechanical Filtration System (PAA)", "building_rus": "50/60UPC, 10UQA–40UQA", "building_eng": "50/60UPC, 10UQA–40UQA"},
+            {"code": "PAB", "name_rus": "Главные трубопроводы циркуляционной воды (PAB)", "name_eng": "Main Circulating Water Piping (PAB)", "building_rus": "10UQA–40UQA, 10UMA–40UMA", "building_eng": "10UQA–40UQA, 10UMA–40UMA"},
+            {"code": "PAC", "name_rus": "Главные циркуляционные насосы (PAC)", "name_eng": "Main Circulating Water Pumps (PAC)", "building_rus": "БНС (10UQA–40UQA)", "building_eng": "Main Pump Station (10UQA–40UQA)"},
+            {"code": "PAH", "name_rus": "Система шариковой очистки трубок конденсатора (PAH)", "name_eng": "Condenser Tube Cleaning System (PAH)", "building_rus": "10UMA–40UMA", "building_eng": "10UMA–40UMA"},
+            {"code": "PAX", "name_rus": "Подача сжатого воздуха береговых сооружений (PAX)", "name_eng": "Pump Station Compressed Air Supply (PAX)", "building_rus": "10UQA–40UQA", "building_eng": "10UQA–40UQA"},
+            {"code": "PBB", "name_rus": "Система очистки охлаждающей воды конденсатора (PBB)", "name_eng": "Condenser Cooling Water Treatment (PBB)", "building_rus": "10UQA–40UQA, 10UMA–40UMA", "building_eng": "10UQA–40UQA, 10UMA–40UMA"},
+            {"code": "PBF", "name_rus": "Система дозирования натриевых реагентов (PBF)", "name_eng": "Sodium Reagent Dosing System (PBF)", "building_rus": "50/60UPC, 10UQA–40UQA", "building_eng": "50/60UPC, 10UQA–40UQA"}
+          ]
+        },
+        {
+          "code": "PC",
+          "name_rus": "Техническое водоснабжение неответственных потребителей (PC)",
+          "name_eng": "Non-essential Service Cooling Water System (PC)",
+          "building_rus": "10UQA–40UQA, 10UMA–40UMA",
+          "building_eng": "10UQA–40UQA, 10UMA–40UMA",
+          "children": [
+            {"code": "PCB", "name_rus": "Трубопроводы охлаждающей воды неответственных потребителей (PCB)", "name_eng": "Non-essential Cooling Water Piping (PCB)", "building_rus": "10UQA–40UQA, 10UMA–40UMA", "building_eng": "10UQA–40UQA, 10UMA–40UMA"},
+            {"code": "PCC", "name_rus": "Насосные агрегаты неответственных потребителей (PCC)", "name_eng": "Non-essential Cooling Water Pumps (PCC)", "building_rus": "10UQA–40UQA", "building_eng": "10UQA–40UQA"},
+            {"code": "PCD", "name_rus": "Подача технической охлаждающей воды (PCD)", "name_eng": "Service Cooling Water Supply (PCD)", "building_rus": "10UQA–40UQA, 10UMA–40UMA", "building_eng": "10UQA–40UQA, 10UMA–40UMA"}
+          ]
+        },
+        {
+          "code": "PE",
+          "name_rus": "Техническое водоснабжение ответственных потребителей СБ (PE)",
+          "name_eng": "Essential Service Water System (PE)",
+          "building_rus": "НСОП (11-12UQC–41-42UQC), 10UJA–40UJA, 11-12UBN–41-42UBN",
+          "building_eng": "Essential Pump Stations (11-12UQC–41-42UQC), n0UJA, n1-n2UBN",
+          "children": [
+            {"code": "PEB", "name_rus": "Трубопроводы охлаждающей воды ответственных потребителей (PEB)", "name_eng": "Essential Service Water Piping (PEB)", "building_rus": "11-12UQC–41-42UQC, n0UJA, n1-n2UBN", "building_eng": "11-12UQC–41-42UQC, n0UJA, n1-n2UBN"},
+            {"code": "PEC", "name_rus": "Насосные агрегаты ответственных потребителей (PEC)", "name_eng": "Essential Service Water Pumps (PEC)", "building_rus": "11-12UQC–41-42UQC", "building_eng": "11-12UQC–41-42UQC"}
+          ]
+        },
+        {
+          "code": "PG",
+          "name_rus": "Промежуточные контуры охлаждения НЭ и маслоснабжение БНС (PG, PJ, PU)",
+          "name_eng": "Intermediate Cooling Circuits and Pump Station Lube Oil (PG, PJ, PU)",
+          "building_rus": "10UMA–40UMA, 10UJA–40UJA, 10UQA–40UQA, 11-12UQC–41-42UQC",
+          "building_eng": "10UMA–40UMA, 10UJA–40UJA, 10UQA–40UQA, 11-12UQC–41-42UQC",
+          "children": [
+            {"code": "PGB", "name_rus": "Промежуточное охлаждение потребителей НЭ в машзале (PGB)", "name_eng": "Turbine Building Normal Operation Intermediate Cooling (PGB)", "building_rus": "10UMA–40UMA", "building_eng": "10UMA–40UMA"},
+            {"code": "PJA", "name_rus": "Промежуточное охлаждение потребителей НЭ в здании реактора (PJA)", "name_eng": "Reactor Building Normal Operation Intermediate Cooling (PJA)", "building_rus": "10UJA–40UJA", "building_eng": "10UJA–40UJA"},
+            {"code": "PUV", "name_rus": "Система маслоснабжения насосных агрегатов БНС и НСОП (PUV)", "name_eng": "Pump Stations n0UQA / n1-n2UQC Lube Oil System (PUV)", "building_rus": "10UQA–40UQA, 11-12UQC–41-42UQC", "building_eng": "10UQA–40UQA, 11-12UQC–41-42UQC"}
+          ]
+        }
+      ]
+    },
+    {
+      "code": "G",
+      "name_rus": "Опреснение, химводоочистка, водоснабжение и промканализация",
+      "name_eng": "Desalination, Water Treatment, Water Supply and Drainage",
+      "building_rus": "00UXA, 00UGD, 03UGG, здания блоков",
+      "building_eng": "00UXA, 00UGD, 03UGG, Unit Buildings",
+      "children": [
+        {
+          "code": "GC",
+          "name_rus": "Водоподготовка и химобессоленная вода (GC, GH)",
+          "name_eng": "Water Treatment and Demineralized Water Supply (GC, GH)",
+          "building_rus": "00UXA, 00UGD",
+          "building_eng": "00UXA, 00UGD",
+          "children": [
+            {"code": "GCB", "name_rus": "Механическая очистка исходной воды (GCB)", "name_eng": "Raw Water Mechanical Filtration (GCB)", "building_rus": "Здание ХВО (00UGD)", "building_eng": "Water Treatment Building (00UGD)"},
+            {"code": "GCF", "name_rus": "Ионообменная очистка исходной воды (GCF)", "name_eng": "Ion-Exchange Water Treatment (GCF)", "building_rus": "Здание ХВО (00UGD)", "building_eng": "Water Treatment Building (00UGD)"},
+            {"code": "GCK", "name_rus": "Трубопроводы химобессоленной воды (GCK)", "name_eng": "Demineralized Water Distribution Piping (GCK)", "building_rus": "00UGD, здания блоков", "building_eng": "00UGD, Unit Buildings"},
+            {"code": "GHA", "name_rus": "Система охлаждения сервомоторов (GHA)", "name_eng": "Servomotor Cooling System (GHA)", "building_rus": "Здания блоков", "building_eng": "Unit Buildings"},
+            {"code": "GHC30", "name_rus": "Трубопроводы обессоленной воды (GHC30)", "name_eng": "Demineralized Water Supply Subsystem (GHC30)", "building_rus": "00UGD, 10UKC–40UKC", "building_eng": "00UGD, 10UKC–40UKC"}
+          ]
+        },
+        {
+          "code": "GK",
+          "name_rus": "Хозпитьевое водоснабжение и промканализация (GK, GM)",
+          "name_eng": "Potable Water Supply and Industrial Drainage (GK, GM)",
+          "building_rus": "03UGG (01-05UGG), корпуса площадки",
+          "building_eng": "03UGG (01-05UGG), Plant Buildings",
+          "children": [
+            {"code": "GKC", "name_rus": "Система исходного водоснабжения (GKC)", "name_eng": "Service / Raw Water Supply (GKC)", "building_rus": "03UGG", "building_eng": "03UGG"},
+            {"code": "GKD", "name_rus": "Система хозяйственно-питьевого водоснабжения (GKD)", "name_eng": "Potable Water Supply System (GKD)", "building_rus": "03UGG, корпуса площадки", "building_eng": "03UGG, Plant Buildings"},
+            {"code": "GKE", "name_rus": "Система технического водоснабжения корпусов (GKE)", "name_eng": "Auxiliary Water Supply System (GKE)", "building_rus": "03UGG, корпуса площадки", "building_eng": "03UGG, Plant Buildings"},
+            {"code": "GKF", "name_rus": "Система горячего водоснабжения (GKF)", "name_eng": "Domestic Hot Water Supply System (GKF)", "building_rus": "Корпуса площадки", "building_eng": "Plant Buildings"},
+            {"code": "GMA", "name_rus": "Канализация маслосодержащих вод (GMA)", "name_eng": "Oily Water Sewerage System (GMA)", "building_rus": "10UMA–40UMA, корпуса площадки", "building_eng": "10UMA–40UMA, Plant Buildings"},
+            {"code": "GMB", "name_rus": "Дренаж шламовых вод (GMB)", "name_eng": "Sludge Water Drainage System (GMB)", "building_rus": "00UGD, корпуса площадки", "building_eng": "00UGD, Plant Buildings"}
+          ]
+        }
+      ]
+    },
+    {
+      "code": "Q",
+      "name_rus": "Вспомогательные среды: воздух, газы, холодоснабжение и маслохозяйство",
+      "name_eng": "Auxiliary Media: Air, Gases, Chilled Water and Oil Supply",
+      "building_rus": "00UTF, 00USF, 01-02USK, 00UEL, 01-02UEK, здания блоков",
+      "building_eng": "00UTF, 00USF, 01-02USK, 00UEL, 01-02UEK, Unit Buildings",
+      "children": [
+        {
+          "code": "QF",
+          "name_rus": "Сжатый воздух и технические газы (QF, QJ)",
+          "name_eng": "Compressed Air and Technical Gases (QF, QJ)",
+          "building_rus": "00UTF, 00USF, 01-02USK, 10UJA–40UJA, 10UMA–40UMA, 10UKC–40UKC",
+          "building_eng": "00UTF, 00USF, 01-02USK, 10UJA–40UJA, 10UMA–40UMA, 10UKC–40UKC",
+          "children": [
+            {"code": "QFA", "name_rus": "Система сжатого воздуха для пневмоприводов арматуры (QFA)", "name_eng": "Instrument / Valve Actuator Compressed Air System (QFA)", "building_rus": "00UTF, 10UJA–40UJA, 10UMA–40UMA, 10UKC–40UKC", "building_eng": "00UTF, 10UJA–40UJA, 10UMA–40UMA, 10UKC–40UKC"},
+            {"code": "QFB", "name_rus": "Система сжатого воздуха технологических нужд (QFB)", "name_eng": "Service Compressed Air System (QFB)", "building_rus": "00UTF, здания блоков", "building_eng": "00UTF, Unit Buildings"},
+            {"code": "QJC", "name_rus": "Система приёма, хранения и подачи водорода (QJC)", "name_eng": "Hydrogen Supply System (QJC)", "building_rus": "02USK, 10UMA–40UMA", "building_eng": "02USK, 10UMA–40UMA"},
+            {"code": "QJD", "name_rus": "Система снабжения кислородом и азотом (QJD)", "name_eng": "Oxygen and Nitrogen Supply System (QJD)", "building_rus": "00USF, 01USK, 10UJA–40UJA, 10UKC–40UKC", "building_eng": "00USF, 01USK, 10UJA–40UJA, 10UKC–40UKC"}
+          ]
+        },
+        {
+          "code": "QK",
+          "name_rus": "Холодоснабжение (QK) и маслохозяйство (QS)",
+          "name_eng": "Chilled Water (QK) and Central Oil Supply (QS)",
+          "building_rus": "00UAC, 00UAB, 10UBA–40UBA, 00UEL, 01-02UEK",
+          "building_eng": "00UAC, 00UAB, 10UBA–40UBA, 00UEL, 01-02UEK",
+          "children": [
+            {"code": "QKA", "name_rus": "Система холодоснабжения вентиляции неответственных потребителей (QKA)", "name_eng": "Non-essential HVAC Chilled Water System (QKA)", "building_rus": "Здания блоков и площадки", "building_eng": "Unit and Plant Buildings"},
+            {"code": "QKB", "name_rus": "Система холодоснабжения ответственных потребителей СБ (QKB)", "name_eng": "Essential Safety Chilled Water System (QKB)", "building_rus": "10UJA–40UJA, n1-n2UBP, 10UCB–40UCB", "building_eng": "10UJA–40UJA, n1-n2UBP, 10UCB–40UCB"},
+            {"code": "QKC", "name_rus": "Система холодоснабжения 00UAC, 00UAB, n0UBA (QKC)", "name_eng": "Chilled Water System for 00UAC, 00UAB, n0UBA (QKC)", "building_rus": "00UAC, 00UAB, 10UBA–40UBA", "building_eng": "00UAC, 00UAB, 10UBA–40UBA"},
+            {"code": "QSA", "name_rus": "Система снабжения трансформаторным маслом (QSA)", "name_eng": "Transformer Oil Supply System (QSA)", "building_rus": "00UEL, 01-02UEK, n0UBH, n0UBF", "building_eng": "00UEL, 01-02UEK, n0UBH, n0UBF"},
+            {"code": "QSB", "name_rus": "Система снабжения турбинным маслом (QSB)", "name_eng": "Turbine Oil Supply System (QSB)", "building_rus": "00UEL, 01-02UEK, 10UMA–40UMA", "building_eng": "00UEL, 01-02UEK, 10UMA–40UMA"}
+          ]
+        }
+      ]
+    },
+    {
+      "code": "S",
+      "name_rus": "Вентиляция ЗСД, теплоснабжение, пожаротушение, ГПМ и спецобслуживание",
+      "name_eng": "Clean Area HVAC, Heating, Firefighting, Cranes and Special Services",
+      "building_rus": "03UGF, 00UTH, 00UNA, 00UYB, все основные здания",
+      "building_eng": "03UGF, 00UTH, 00UNA, 00UYB, Plant Buildings",
+      "children": [
+        {
+          "code": "SA",
+          "name_rus": "Вентиляция ЗСД (SA) и теплоснабжение (SB)",
+          "name_eng": "Clean Area Ventilation (SA) and Heating (SB)",
+          "building_rus": "00UTH, 00UNA, здания ЗСД",
+          "building_eng": "00UTH, 00UNA, Clean Area Buildings",
+          "children": [
+            {"code": "SAA", "name_rus": "Вентиляция камеры паропроводов и портала n0UJE / n0UJG (SAA)", "name_eng": "Ventilation of n0UJE / n0UJG (SAA)", "building_rus": "10UJE–40UJE, 10UJG–40UJG", "building_eng": "10UJE–40UJE, 10UJG–40UJG"},
+            {"code": "SAE", "name_rus": "Вентиляция электрозданий n0UBA / n0UBB (SAE)", "name_eng": "Electrical Buildings n0UBA / n0UBB Ventilation (SAE)", "building_rus": "10UBA–40UBA, 10UBB–40UBB", "building_eng": "10UBA–40UBA, 10UBB–40UBB"},
+            {"code": "SAN", "name_rus": "Вентиляция 00UKX, 01-05UYP, 01-02UYX (SAN)", "name_eng": "Ventilation of 00UKX, 01-05UYP, 01-02UYX (SAN)", "building_rus": "00UKX, 01-05UYP, 01-02UYX", "building_eng": "00UKX, 01-05UYP, 01-02UYX"},
+            {"code": "SAS", "name_rus": "Вентиляция 00UGD и зданий БОУ n0UMX (SAS)", "name_eng": "Ventilation of 00UGD and n0UMX (SAS)", "building_rus": "00UGD, 10UMX–40UMX", "building_eng": "00UGD, 10UMX–40UMX"},
+            {"code": "SBR", "name_rus": "Теплоснабжение 00UKX, 01-03UYF, 10-30UYF, 00UYG, 00UTE (SBR)", "name_eng": "Heating System SBR", "building_rus": "00UTH, 00UNA, 00UKX, UYF/UYG", "building_eng": "00UTH, 00UNA, 00UKX, UYF/UYG"},
+            {"code": "SBT", "name_rus": "Теплоснабжение 00USV, 00UYB, 00UKT (SBT)", "name_eng": "Heating System SBT", "building_rus": "00USV, 00UYB, 00UKT", "building_eng": "00USV, 00UYB, 00UKT"}
+          ]
+        },
+        {
+          "code": "SG",
+          "name_rus": "Противопожарная защита (SG)",
+          "name_eng": "Fire Protection Systems (SG)",
+          "building_rus": "03UGF, 01UGF, 50/60UGF, здания площадки",
+          "building_eng": "03UGF, 01UGF, 50/60UGF, Plant Buildings",
+          "children": [
+            {"code": "SGA", "name_rus": "Система противопожарного водоснабжения нормальной эксплуатации (SGA)", "name_eng": "Firefighting Water Supply System (SGA)", "building_rus": "03UGF, 01UGF, 50/60UGF, здания площадки", "building_eng": "03UGF, 01UGF, 50/60UGF, Plant Buildings"},
+            {"code": "SGC", "name_rus": "Смежная система пожаротушения (SGC)", "name_eng": "Auxiliary Fire Extinguishing System (SGC)", "building_rus": "Здания площадки", "building_eng": "Plant Buildings"},
+            {"code": "SGE", "name_rus": "Автоматические установки газового пожаротушения (SGE)", "name_eng": "Automatic Gas Fire Extinguishing System (SGE)", "building_rus": "Электропомещения и СКУ", "building_eng": "Electrical & I&C Rooms"},
+            {"code": "SGF", "name_rus": "Установки пенного пожаротушения (SGF)", "name_eng": "Foam Fire Extinguishing System (SGF)", "building_rus": "Маслохозяйство и трансформаторы", "building_eng": "Oil & Transformer Areas"}
+          ]
+        },
+        {
+          "code": "SM",
+          "name_rus": "Грузоподъёмные механизмы (SM) и спецобслуживание (SR)",
+          "name_eng": "Cranes / Lifting Equipment (SM) and Special Services (SR)",
+          "building_rus": "Здания площадки, санпропускник 00UYB",
+          "building_eng": "Plant Buildings, Sanitary Building 00UYB",
+          "children": [
+            {"code": "SMJ23", "name_rus": "Ручные тали в комплексе n0UJA / n0UJB / n0UJC / n0UJE (SMJ23)", "name_eng": "Manual Hoists in Reactor Complex (SMJ23)", "building_rus": "10UJA–40UJE", "building_eng": "10UJA–40UJE"},
+            {"code": "SMK24", "name_rus": "Электротали и ГПМ в n0UKA, n0UKC, 00UKU, 00UKS (SMK24/25)", "name_eng": "Electric Hoists in CAA Buildings (SMK24/25)", "building_rus": "n0UKA, n0UKC, 00UKU, 00UKS", "building_eng": "n0UKA, n0UKC, 00UKU, 00UKS"},
+            {"code": "SMM20", "name_rus": "Крановое оборудование машзала и БОУ (SMM20/27)", "name_eng": "Turbine Hall & UDP Cranes (SMM20/27)", "building_rus": "10UMA–40UMA, 10UMX–40UMX", "building_eng": "10UMA–40UMA, 10UMX–40UMX"},
+            {"code": "SRP10", "name_rus": "Спецпрачечная ЗКД (SRP10)", "name_eng": "CAA Special Laundry (SRP10)", "building_rus": "Санпропускник (00UYB)", "building_eng": "Sanitary Building (00UYB)"},
+            {"code": "SRH60", "name_rus": "Радиометрическая лаборатория (SRH60)", "name_eng": "Radiometric Laboratory (SRH60)", "building_rus": "Санпропускник (00UYB)", "building_eng": "Sanitary Building (00UYB)"}
+          ]
+        }
+      ]
+    },
+    {
+      "code": "A",
+      "name_rus": "Выдача мощности и высоковольтные распредустройства",
+      "name_eng": "Grid Connection and High-Voltage Switchgear",
+      "building_rus": "00UAB, 00UAC, 01-02UAF, 00UAX",
+      "building_eng": "00UAB, 00UAC, 01-02UAF, 00UAX",
+      "children": [
+        {"code": "ACA", "name_rus": "Сборные шины КРУЭ 380/400 кВ (ACA / ACB)", "name_eng": "380/400 kV GIS Busbars (ACA / ACB)", "building_rus": "Здание КРУЭ (00UAB)", "building_eng": "GIS Building (00UAB)"},
+        {"code": "ATT", "name_rus": "Автотрансформаторы связи 380/154 кВ (ATT)", "name_eng": "380/154 kV Coupling Autotransformers (ATT)", "building_rus": "00UAB, 00UAC", "building_eng": "00UAB, 00UAC"},
+        {"code": "ATW", "name_rus": "Трансформаторы 154/10 кВ (ATW)", "name_eng": "154/10 kV Transformers (ATW)", "building_rus": "00UAB", "building_eng": "00UAB"},
+        {"code": "ATY", "name_rus": "РЗА и мониторинг автотрансформаторов (ATY)", "name_eng": "Transformer Relay Protection and Monitoring (ATY)", "building_rus": "00UAC", "building_eng": "00UAC"}
+      ]
+    },
+    {
+      "code": "B",
+      "name_rus": "Электроснабжение собственных нужд и аварийное электроснабжение",
+      "name_eng": "Auxiliary Power Supply and Emergency Power Supply",
+      "building_rus": "10UBF–40UBF, 10UBA–40UBA, 10UBB–40UBB, 11-12UBP–41-42UBP, 07UBG",
+      "building_eng": "10UBF–40UBF, 10UBA–40UBA, 10UBB–40UBB, 11-12UBP–41-42UBP, 07UBG",
+      "children": [
+        {
+          "code": "BA",
+          "name_rus": "Генераторный тракт и блочные трансформаторы (BA)",
+          "name_eng": "Generator Bus Ducts and Unit Transformers (BA)",
+          "building_rus": "10UMA–40UMA, 10UBF–40UBF",
+          "building_eng": "10UMA–40UMA, 10UBF–40UBF",
+          "children": [
+            {"code": "BAA", "name_rus": "Генераторные токопроводы 24 кВ (BAA)", "name_eng": "24 kV Generator Bus Ducts (BAA)", "building_rus": "10UMA–40UMA", "building_eng": "10UMA–40UMA"},
+            {"code": "BAT", "name_rus": "Блочные трансформаторы 24/400 кВ (BAT)", "name_eng": "Unit Step-up Transformers (BAT)", "building_rus": "10UBF–40UBF", "building_eng": "10UBF–40UBF"}
+          ]
+        },
+        {
+          "code": "BB",
+          "name_rus": "Собственные нужды нормальной эксплуатации 10/0,4 кВ (BB, BF, BK)",
+          "name_eng": "Normal Operation Auxiliary Power 10/0.4 kV (BB, BF, BK)",
+          "building_rus": "10UBA–40UBA, 10UBB–40UBB, 07UBG",
+          "building_eng": "10UBA–40UBA, 10UBB–40UBB, 07UBG",
+          "children": [
+            {"code": "BBT", "name_rus": "Рабочие трансформаторы собственных нужд 24/10 кВ (BBT)", "name_eng": "Unit Auxiliary Transformers 24/10 kV (BBT)", "building_rus": "10UBF–40UBF, 10UBA–40UBA", "building_eng": "10UBF–40UBF, 10UBA–40UBA"},
+            {"code": "BBA", "name_rus": "Секции КРУ 10 кВ нормальной эксплуатации (BBA–BBD, BBG)", "name_eng": "10 kV Normal Operation Switchgear (BBA–BBD, BBG)", "building_rus": "10UBA–40UBA", "building_eng": "10UBA–40UBA"},
+            {"code": "BFA", "name_rus": "Главные РУ 0,4 кВ нормальной эксплуатации (BFA–BFD, BFT)", "name_eng": "0.4 kV Normal Operation Switchgear (BFA–BFD, BFT)", "building_rus": "10UBA–40UBA, 10UBB–40UBB", "building_eng": "10UBA–40UBA, 10UBB–40UBB"},
+            {"code": "BKA", "name_rus": "Общестанционные РУ 0,4 кВ (BKA)", "name_eng": "Common Plant 0.4 kV Switchgear (BKA)", "building_rus": "07UBG, 01-05UBG", "building_eng": "07UBG, 01-05UBG"}
+          ]
+        },
+        {
+          "code": "BD",
+          "name_rus": "Аварийное электроснабжение САЭ и постоянный ток (BD, BM, BT, BU, BV)",
+          "name_eng": "Emergency Power Supply and DC Systems (BD, BM, BT, BU, BV)",
+          "building_rus": "11-12UBP–41-42UBP, 10UBA–40UBA, 10UCB–40UCB",
+          "building_eng": "11-12UBP–41-42UBP, 10UBA–40UBA, 10UCB–40UCB",
+          "children": [
+            {"code": "BDA", "name_rus": "КРУ 10 кВ системы аварийного электроснабжения (BDA, BDB, BDL)", "name_eng": "10 kV Emergency Power Switchgear (BDA, BDB, BDL)", "building_rus": "11-12UBP–41-42UBP", "building_eng": "11-12UBP–41-42UBP"},
+            {"code": "BMA", "name_rus": "РУ 0,4 кВ и трансформаторы САЭ (BMA–BMD, BMT)", "name_eng": "0.4 kV Emergency Power Switchgear (BMA–BMD, BMT)", "building_rus": "11-12UBP–41-42UBP", "building_eng": "11-12UBP–41-42UBP"},
+            {"code": "BTA", "name_rus": "Аккумуляторные батареи 220 В / 110 В и щиты постоянного тока (BTA–BTC, BUA–BVA)", "name_eng": "DC Batteries and Distribution Boards (BTA–BTC, BUA–BVA)", "building_rus": "11-12UBP–41-42UBP, 10UBA–40UBA, 10UCB–40UCB", "building_eng": "11-12UBP–41-42UBP, 10UBA–40UBA, 10UCB–40UCB"}
+          ]
+        }
+      ]
+    },
+    {
+      "code": "X",
+      "name_rus": "Дизель-генераторные установки (РДЭС САЭ и СНЭ)",
+      "name_eng": "Diesel Generator Plants (Emergency and Normal Backup)",
+      "building_rus": "11-12UBN–41-42UBN, 13UBN–43UBN, 11-13UEJ–41-43UEJ",
+      "building_eng": "11-12UBN–41-42UBN, 13UBN–43UBN, 11-13UEJ–41-43UEJ",
+      "children": [
+        {"code": "XJA", "name_rus": "Дизельный двигатель ДГУ (XJA)", "name_eng": "Diesel Generator Engine (XJA)", "building_rus": "11-13UBN–41-43UBN", "building_eng": "11-13UBN–41-43UBN"},
+        {"code": "XJG", "name_rus": "Система охлаждения дизеля ДГУ (XJG)", "name_eng": "Diesel Engine Cooling System (XJG)", "building_rus": "11-13UBN–41-43UBN", "building_eng": "11-13UBN–41-43UBN"},
+        {"code": "XJN", "name_rus": "Топливная система ДГУ (XJN / XJN10 / XJN40)", "name_eng": "Diesel Generator Fuel System (XJN / XJN10 / XJN40)", "building_rus": "11-13UBN–41-43UBN, 11-13UEJ–41-43UEJ", "building_eng": "11-13UBN–41-43UBN, 11-13UEJ–41-43UEJ"},
+        {"code": "XKA", "name_rus": "Генератор ДГУ и система смазки (XKA / XKV)", "name_eng": "Diesel Generator and Lube Oil System (XKA / XKV)", "building_rus": "11-13UBN–41-43UBN", "building_eng": "11-13UBN–41-43UBN"}
+      ]
+    },
+    {
+      "code": "C",
+      "name_rus": "Системы контроля и управления (АСУ ТП), АСРК и связь",
+      "name_eng": "Instrumentation & Control (I&C), Radiation Monitoring and Communications",
+      "building_rus": "10UBA–40UBA, 10UBB–40UBB, 11-12UBP–41-42UBP, 10UCB–40UCB, 00UYC",
+      "building_eng": "10UBA–40UBA, 10UBB–40UBB, 11-12UBP–41-42UBP, 10UCB–40UCB, 00UYC",
+      "children": [
+        {"code": "CW", "name_rus": "Пункты управления — БПУ, РПУ, ЦТП (CWA–CWE)", "name_eng": "Control Rooms — MCR, ECR, TSC (CWA–CWE)", "building_rus": "10UBA/10UBB, 10UCB–40UCB", "building_eng": "10UBA/10UBB, 10UCB–40UCB"},
+        {"code": "CK", "name_rus": "Управляющие системы безопасности — каналы 1 и 2 (CKA/B, CMA/B, CPA/B, CMG)", "name_eng": "Safety I&C Systems — Trains 1 & 2 (CKA/B, CMA/B, CPA/B, CMG)", "building_rus": "11-12UBP–41-42UBP, 10UCB–40UCB", "building_eng": "11-12UBP–41-42UBP, 10UCB–40UCB"},
+        {"code": "CF", "name_rus": "Автоматизированная система радиационного контроля АСРК (CFM, CFW)", "name_eng": "Automated Radiation Monitoring System ARMS (CFM, CFW)", "building_rus": "Здания ЗКД, 00UYB", "building_eng": "CAA Buildings, 00UYB"},
+        {"code": "CX", "name_rus": "Специализированные шкафы СКУ РАО и перегрузки (CXB, CXC)", "name_eng": "Radwaste and Refueling I&C Cabinets (CXB, CXC)", "building_rus": "00UKS, 10UJA–40UJA", "building_eng": "00UKS, 10UJA–40UJA"},
+        {"code": "CY", "name_rus": "Общестанционная телефонная и оперативная связь (CYA, CYB)", "name_eng": "Plant Telephone and Operational Communications (CYA, CYB)", "building_rus": "АБК (00UYC), площадка", "building_eng": "Admin Building (00UYC), Site"}
+      ]
+    }
+  ]
+}

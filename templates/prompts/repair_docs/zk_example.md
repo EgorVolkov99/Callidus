@@ -1,63 +1,66 @@
 {
-  "metadata": {
-    "type": "zk",
-    "document_name_rus": "Нормы расхода запасных частей на ремонт",
-    "document_name_eng": "Spare parts consumption rates for repair",
-    "document_designation": "АБВГ.123456.789 ЗК",
-    "document_kks": "00XJN32AP001",
-    "master_title": "base",
-    "language": "rus-eng"
-  },
-  "company": {
-    "okpd_code": "28.13.13.110",
-    "company_full_name_rus": "Акционерное общество “Научно-исследовательский и конструкторский институт монтажной технологии - Атомстрой”",
-    "company_full_name_eng": "Joint Stock Company “Research and Design Institute of Installation Technology – Atomstroy”",
-    "company_short_name_rus": "АО “НИКИМТ-Атомстрой”",
-    "company_short_name_eng": "JSC “NIKIMT-Atomstroy”",
-    "designer_rus": null,
-    "designer_eng": null,
-    "inspector_rus": null,
-    "inspector_eng": null,
-    "approver_rus": null,
-    "approver_eng": null,
-    "approve_date": null,
-    "inspection_date": null,
-    "design_date": null,
-    "registration_date": null,
-    "inv_num": null
-  },
-  "unit": {
-    "kks_code": "00XJN32AP001",
-    "product_system_rus": "СИСТЕМА КОНЦЕНТРИРОВАНИЯ 00KPG",
-    "product_system_eng": "CONCENTRATION SYSTEM 00KPG",
-    "product_building_rus": "АЭС «АККУЮ» (здания 1, 2, 3, 4)",
-    "product_building_eng": "AKKUYU NPP (buildings 1, 2, 3, 4)",
-    "product_name_rus": "Насос топливоподкачивающий",
-    "product_name_eng": "Fuel supply pump",
-    "product_brand": "C.S.F. Inox S.p.A.",
-    "product_model": "Название модели изделия (если неизвестно, присвой null)"
-  },
   "zk_repair_data": {
     "spare_parts": {
       "rus": [
         {
-          "designation": "АБВГ.711111.001",
-          "name": "Колесо рабочее",
+          "designation": "ТДГУ.491.03.10.00.005",
+          "name": "Комплект колец сальниковой набивки (ТРГ)",
+          "rate": "1 компл.",
+          "note": "На 1 ремонт"
+        },
+        {
+          "designation": "ТДГУ.491.03.10.00.006",
+          "name": "Прокладка спирально-навитая разъёма корпус–крышка",
           "rate": "1",
-          "note": "На 1 кап. ремонт"
+          "note": "На 1 ремонт"
+        },
+        {
+          "designation": "ТДГУ.491.03.10.00.003",
+          "name": "Шпиндель",
+          "rate": "0,2",
+          "note": "На 1 капитальный ремонт"
+        },
+        {
+          "designation": "ТДГУ.491.03.10.00.004",
+          "name": "Золотник",
+          "rate": "0,2",
+          "note": "На 1 капитальный ремонт"
         }
       ],
       "eng": [
         {
-          "designation": "АБВГ.711111.001",
-          "name": "Impeller",
+          "designation": "ТДГУ.491.03.10.00.005",
+          "name": "Expanded graphite stuffing box packing ring set",
+          "rate": "1 set",
+          "note": "Per 1 repair"
+        },
+        {
+          "designation": "ТДГУ.491.03.10.00.006",
+          "name": "Spiral-wound body-to-bonnet gasket",
           "rate": "1",
-          "note": "Per 1 major repair"
+          "note": "Per 1 repair"
+        },
+        {
+          "designation": "ТДГУ.491.03.10.00.003",
+          "name": "Stem",
+          "rate": "0.2",
+          "note": "Per 1 overhaul"
+        },
+        {
+          "designation": "ТДГУ.491.03.10.00.004",
+          "name": "Disc",
+          "rate": "0.2",
+          "note": "Per 1 overhaul"
         }
       ]
+    },
+    "tools": {
+      "rus": [],
+      "eng": []
+    },
+    "accessories": {
+      "rus": [],
+      "eng": []
     }
-  },
-  "contents": false,
-  "zk_repair": true,
-  "revision_sheet": true
+  }
 }

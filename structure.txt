@@ -2,139 +2,241 @@ Callidus
 |---.env
 |---.venv
 |---app
+|   |---adapters
+|   |   |---__init__.py
+|   |   |---base.py
+|   |   |---manual_adapter.py
+|   |   └---passport_adapter.py
 |   |---api
-|   |   |---__init__.py
-|   |   |---generator.py
+|   |   |---routers
+|   |   |   |---docs.py
+|   |   |   └---projects.py
+|   |   |---dependencies.py
+|   |   └---__init__.py
+|   |---core
+|   |   └---logger.py
+|   └---main.py
+|---document_types
 |   |---__init__.py
-|   |---main.py
+|   |---common.py
+|   |---ktd.py
+|   |---manual.py
+|   └---passport.py
+|---engine
+|   |---builders
+|   |   |---jinja_env.py
+|   |   |---modular_builder.py
+|   |   |---table_factory.py
+|   |   └---tex_builder.py
+|   |---converters
+|   |   |---docx2pdf.py
+|   |   └---tex2pdf.py
+|   |---utils
+|   |   |---file_helpers.py
+|   |   └---sanitizer.py
+|   |---__init__.py
+|   └---pipeline.py
 |---frontend
-|   |---index.html
-|---ktd
-|---manual
-|   |---projects
-|   |   |---NIKIMT_KIP
-|   |           input
-|   |           |---images
-|   |           |---manual_KKS-code_Product-name.json
-|   |           output
-|   |           |---docx
-|   |           |---pdf
-|   |           |---tex
-|   |           |---generation.log
-|   |---prompts
-|   |   |---Правило заполнения входного .json файла.txt
-|   |   |---Пример.json 1.txt
-|   |   |---Пример.json 2.txt
-|   |---src
-|   |   |---__init__.py
-|   |   |---config.py
-|   |   |---docx_builder.py
-|   |   |---docx_converter.py
-|   |   |---jinja_builder.py
-|   |   |---main.py
-|   |   |---models.py
-|   |   |---pdf_compiler.py
-|   |   |---processor.py
-|   |   |---sanitizer.py
-|   |---templates
-
-|   |---ideas.md
-|---passport
-|   |---projects
-|   |   |---NIKIMT_KIP
-|   |       |---input
-|   |       |---output
-|   |---prompts
-|   |   |---Правило заполнения входного .json файла.txt
-|   |   |---Пример.json 1.txt
-|   |   |---Пример.json 2.txt
-|   |---src
-|   |   |---__init__.py
-|   |   |---config.py
-|   |   |---docx_builder.py
-|   |   |---docx_converter.py
-|   |   |---jinja_builder.py
-|   |   |---main.py
-|   |   |---models.py
-|   |   |---pdf_compiler.py
-|   |   |---processor.py
-|   |   |---sanitizer.py
-|   |---templates
-|   |   |---common
-|   |   |   |---document_frame.tex.j2
-|   |   |   |---large_stamp.tex.j2
-|   |   |   |---small_stamp.tex.j2
-|   |   |---pages
-|   |   |   |---first_page.tex.j2
-|   |   |   |---title_page.tex.j2
-|   |   |---sections
-|   |   |   |---approval_tests.tex.j2
-|   |   |   |---basic_info.tex.j2
-|   |   |   |---conclusion.tex.j2
-|   |   |   |---deviations_list.tex.j2
-|   |   |   |---disposal_info.tex.j2
-|   |   |   |---main_parts.tex.j2
-|   |   |   |---packing.tex.j2
-|   |   |   |---preservation.tex.j2
-|   |   |   |---revision.tex.j2
-|   |   |   |---scope_of_delivery.tex.j2
-|   |   |   |---technical_data.tex.j2
-|   |   |   |---warranties.tex.j2
-|   |   |---Words
-|   |   |   |---passport_template.docx
-|   |   |---main.tex.j2
-|   |---ideas.md
-|---scripts
-|---standarts
+|   └---index.html
 |---storage
 |   |---archives
-|   |   |---Batch_0e9d2e3b.zip
-|   |   |---Batch_ac0ea165.zip
-|   |   |---Batch_b767e1f6.zip
-|   |   |---Batch_f02b045a.zip
+|   |---cache
+|   |---docx
+|   |---logs
 |   |---outputs
-|   |   |---0e9d2e3b-361e-4f90-9fcb-94b671e0fc5d
-|   |   |---6727819e-c040-4b67-b1ef-afeff877ef12
-|   |   |---ac0ea165-548e-4cbd-8d04-11e8b4777fa9
-|   |   |---b767e1f6-6b51-4639-aec0-28b878d84a18
-|   |   |---f02b045a-53c7-4af7-889a-d9b4fc326790
-|   |   |---Паспорт_00XJN20CP501_WIKA.docx
-|   |   |---Паспорт_00XJN20CP501_WIKA.pdf
-|   |---.gitignore
-|   |---README.md
-|---requirements.txt
-|---run.py
-
-|   |---templates
-|   |   |---latex
-|   |   |---ms_word
-|   |   |   |---bodies
-|   |   |   |   |---manual_rus-eng.docx
-|   |   |   |   |---passport_rus-eng.docx
-|   |   |   |---masters
-|   |   |   |   |---base_rus-eng.docx
-|   |   |   |   |---nikimt_rus-eng.docx
+|   |---pdf
+|   └---.gitignore
+|---templates
+|   |---latex
+|   |   |---common
+|   |   |   |---pages
+|   |   |   |   |--first_page.tex.j2
+|   |   |   |   └--title_page.tex.j2
+|   |   |   └---stamps
+|   |   |       |--frame.tex.j2
+|   |   |       |--large_stamp.tex.j2
+|   |   |       └--small_stamp.tex.j2
+|   |   |---ktd
+|   |   |   |---common
+|   |   |   |   |--footer.tex.j2
+|   |   |   |   |--header_first.tex.j2
+|   |   |   |   |--header_next.tex.j2
+|   |   |   |   |--macros.tex
+|   |   |   |   |--preamble.tex
+|   |   |   |   └--table_styles.tex
+|   |   |   |---tl
+|   |   |   |   └--tl.tex.j2
+|   |   |   |---vtd
+|   |   |   |   └--vtd.tex.j2
+|   |   |   └---main.tex.j2
+|   |   |---manual
 |   |   |   |---sections
-|   |   |   |   |---common
-|   |   |   |   |   |---revision_sheet_rus-eng.docx
-|   |   |   |   |---manual
-|   |   |   |   |   |---current_repair_rus-eng.docx
-|   |   |   |   |   |---description_and_operation_rus-eng.docx
-|   |   |   |   |   |---disposal_rus-eng.docx
-|   |   |   |   |   |---introducton_rus-eng.docx
-|   |   |   |   |   |---maintenance_rus-eng.docx
-|   |   |   |   |   |---storage_rus-eng.docx
-|   |   |   |   |   |---transportation_rus-eng.docx
-|   |   |   |   |   |---usage_rus-eng.docx
-|   |   |   |   |---passport
-|   |   |   |   |   |---approval_tests_rus-eng.docx
-|   |   |   |   |   |---basic_info_rus-eng.docx
-|   |   |   |   |   |---conclusion_rus-eng.docx
-|   |   |   |   |   |---deviations_rus-eng.docx
-|   |   |   |   |   |---disposal_rus-eng.docx
-|   |   |   |   |   |---main_parts_rus-eng.docx
-|   |   |   |   |   |---packing_rus-eng.docx
-|   |   |   |   |   |---preservation_rus-eng.docx
-|   |   |   |   |   |---scope_of_delivery_rus-eng.docx
-|   |   |   |   |   |---technical_data_rus-eng.docx
-|   |   |   |   |   |---warranties_rus-eng.docx
+|   |   |   └---main.tex.j2
+|   |   |---passport
+|   |   |   |---sections
+|   |   |   |   |--approval_tests.tex.j2
+|   |   |   |   |--basic_info.tex.j2
+|   |   |   |   |--conclusion.tex.j2
+|   |   |   |   |--deviations_list.tex.j2
+|   |   |   |   |--disposal_info.tex.j2
+|   |   |   |   |--main_parts.tex.j2
+|   |   |   |   |--packing.tex.j2
+|   |   |   |   |--preservation.tex.j2
+|   |   |   |   |--revision.tex.j2
+|   |   |   |   |--scope_of_delivery.tex.j2
+|   |   |   |   |--technical_data.tex.j2
+|   |   |   |   └--warranties.tex.j2
+|   |   |   └---main.tex.j2
+|   |---ms_word
+|   |   |---bodies
+|   |   |   |---kttd_rus-eng.docx
+|   |   |   |---manual_rus-eng.docx
+|   |   |   |---mk_rus-eng.docx
+|   |   |   |---passport_rus-eng.docx
+|   |   |   |---rk_rus-eng.docx
+|   |   |   |---tk_rus-eng.docx
+|   |   |   |---toir_rus-eng.docx
+|   |   |   |---ve_rus-eng.docx
+|   |   |   |---vrk_rus-eng.docx
+|   |   |   |---zik_rus-eng.docx
+|   |   |   └---zk_rus-eng.docx
+|   |   |---masters
+|   |   |   |---base_rus-eng.docx
+|   |   |   └---nikimt_rus-eng.docx
+|   |   |---sections
+|   |   |   |---common
+|   |   |   |   |--base_contents_rus-eng.docx
+|   |   |   |   |--base_revision_sheet_rus-eng.docx
+|   |   |   |   └--nikimt_revision_sheet_rus-eng.docx
+|   |   |   |---kttd
+|   |   |   |   |--base_kttd_kk_rus-eng.docx
+|   |   |   |   |--base_kttd_kti_rus-eng.docx
+|   |   |   |   |--base_kttd_kttp_rus-eng.docx
+|   |   |   |   |--base_kttd_vd_rus-eng.docx
+|   |   |   |   |--base_kttd_vm_rus-eng.docx
+|   |   |   |   |--base_kttd_vo_rus-eng.docx
+|   |   |   |   |--base_kttd_vok_rus-eng.docx
+|   |   |   |   └--base_kttd_vtd_rus-eng.docx
+|   |   |   |---manual
+|   |   |   |   |--base_current_repair_rus-eng.docx
+|   |   |   |   |--base_description_and_operation_rus-eng.docx
+|   |   |   |   |--base_disposal_rus-eng.docx
+|   |   |   |   |--base_introduction_rus-eng.docx
+|   |   |   |   |--base_maintenance_rus-eng.docx
+|   |   |   |   |--base_storage_rus-eng.docx
+|   |   |   |   |--base_transportation_rus-eng.docx
+|   |   |   |   └--base_usage_rus-eng.docx
+|   |   |   |---passport
+|   |   |   |   |--base_approval_tests_rus-eng.docx
+|   |   |   |   |--base_basic_info_rus-eng.docx
+|   |   |   |   |--base_conclusion_rus-eng.docx
+|   |   |   |   |--base_deviations_rus-eng.docx
+|   |   |   |   |--base_disposal_rus-eng.docx
+|   |   |   |   |--base_main_parts_rus-eng.docx
+|   |   |   |   |--base_packing_rus-eng.docx
+|   |   |   |   |--base_preservation_rus-eng.docx
+|   |   |   |   |--base_scope_of_delivery_rus-eng.docx
+|   |   |   |   |--base_technical_data_rus-eng.docx
+|   |   |   |   |--base_warranties_rus-eng.docx
+|   |   |   |   |--nikimt_approval_tests_rus-eng.docx
+|   |   |   |   |--nikimt_basic_info_rus-eng.docx
+|   |   |   |   |--nikimt_deviations_rus-eng.docx
+|   |   |   |   |--nikimt_disposal_rus-eng.docx
+|   |   |   |   |--nikimt_documents_list_rus-eng.docx
+|   |   |   |   |--nikimt_packing_rus-eng.docx
+|   |   |   |   |--nikimt_preservation_rus-eng.docx
+|   |   |   |   |--nikimt_scope_of_delivery_rus-eng.docx
+|   |   |   |   |--nikimt_technical_data_rus-eng.docx
+|   |   |   |   |--nikimt_terms_list_rus-eng.docx
+|   |   |   |   └--nikimt_warranties_rus-eng.docx
+|   |   |   |---repair
+|   |   |   |   |--base_mk_repair_rus-eng.docx
+|   |   |   |   |--base_repair_docs_rus-eng.docx
+|   |   |   |   |--base_zik_repair_rus-eng.docx
+|   |   |   |   └--base_zk_repair_rus-eng.docx
+|   |   |   |---rk
+|   |   |   |   |--base_repair_assembly_rus-eng.docx
+|   |   |   |   |--base_repair_coatings_rus-eng.docx
+|   |   |   |   |--base_repair_installation_rus-eng.docx
+|   |   |   |   |--base_repair_introduction_rus-eng.docx
+|   |   |   |   |--base_repair_marking_rus-eng.docx
+|   |   |   |   |--base_repair_organization_rus-eng.docx
+|   |   |   |   |--base_repair_packaging_rus-eng.docx
+|   |   |   |   |--base_repair_process_rus-eng.docx
+|   |   |   |   |--base_repair_replacement_rus-eng.docx
+|   |   |   |   |--base_repair_requirements_rus-eng.docx
+|   |   |   |   |--base_repair_safety_rus-eng.docx
+|   |   |   |   └--base_repair_testing_rus-eng.docx
+|   |   |   |---tk
+|   |   |   |   |--base_tk_appendix_a_rus-eng.docx
+|   |   |   |   |--base_tk_appendix_b_rus-eng.docx
+|   |   |   |   |--base_tk_appendix_d_rus-eng.docx
+|   |   |   |   |--base_tk_appendix_e_rus-eng.docx
+|   |   |   |   |--base_tk_appendix_g_rus-eng.docx
+|   |   |   |   |--base_tk_appendix_v_rus-eng.docx
+|   |   |   |   |--base_tk_coatings_and_lubrication_rus-eng.docx
+|   |   |   |   |--base_tk_completeness_rus-eng.docx
+|   |   |   |   |--base_tk_introduction_rus-eng.docx
+|   |   |   |   |--base_tk_marking_and_packaging_rus-eng.docx
+|   |   |   |   |--base_tk_quality_control_rus-eng.docx
+|   |   |   |   |--base_tk_repair_cycle_rus-eng.docx
+|   |   |   |   |--base_tk_special_requirements_rus-eng.docx
+|   |   |   |   |--base_tk_technical_requirements_rus-eng.docx
+|   |   |   |   |--base_tk_testing_and_acceptance_rus-eng.docx
+|   |   |   |   └--base_tk_warranties_rus-eng.docx
+|   |   |   |---toir
+|   |   |   |   |--base_toir_ko_rus-eng.docx
+|   |   |   |   |--base_toir_ksc_rus-eng.docx
+|   |   |   |   |--base_toir_op_rus-eng.docx
+|   |   |   |   |--base_toir_po_rus-eng.docx
+|   |   |   |   |--base_toir_vd_rus-eng.docx
+|   |   |   |   └--base_toir_vr_rus-eng.docx
+|   |   |   |---ve
+|   |   |   |   └--base_ve_rus-eng.docx
+|   |   |---signatures
+|   |   |   |--Kiselev_.png
+|   |   |   |--Medvedchenkova.png
+|   |   |   └--Volkov.png
+|   └---prompts
+|   |   |---kttd
+|   |   |   |---kttd_example.md
+|   |   |   └---kttd_rules.md
+|   |   |---manual
+|   |   |   |---manual_example.md
+|   |   |   └---manual_rules.md
+|   |   |---passport
+|   |   |   |---passport_example_1.md
+|   |   |   |---passport_example_2.md
+|   |   |   └---passport_rules.md
+|   |   |---repair_docs
+|   |   |   |---mk_example.md
+|   |   |   |---mk_rules.md
+|   |   |   |---repair_docs_config.md
+|   |   |   |---vrk_example.md
+|   |   |   |---vrk_rules.md
+|   |   |   |---zik_example.md
+|   |   |   |---zik_rules.md
+|   |   |   |---zk_example.md
+|   |   |   └---zk_rules.md
+|   |   |---repair_manual
+|   |   |   |---repair_manual_example.md
+|   |   |   └---repair_manual_rules.md
+|   |   |---tk
+|   |   |   |---tk_example.md
+|   |   |   └---tk_rules.md
+|   |   |---toir
+|   |   |   |---toir_example.md
+|   |   |   └---toir_rules.md
+|   |   |---ve
+|   |   |   |---ve_example.md
+|   |   |   └---ve_rules.md
+|   |   └---prompt_main.md
+|---workers
+|   |---__init__.py
+|   |---celery_app.py
+|   └---tasks.py
+|---workspace
+|---.gitignore
+|---README.md
+|---requirements.txt
+└---run.py

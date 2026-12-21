@@ -3,9 +3,8 @@ import logging
 from pathlib import Path
 from docxtpl import DocxTemplate, InlineImage
 from docx.shared import Cm
-from docx.oxml import OxmlElement
-from docx.oxml.ns import qn
 from engine.builders.table_factory import TableFactory
+from engine.builders.jinja_env import get_word_env
 
 logger = logging.getLogger("callidus")
 
@@ -13,19 +12,21 @@ logger = logging.getLogger("callidus")
 class ModularDocxBuilder:
     def __init__(self, templates_dir: Path):
         self.templates_dir = templates_dir
+        self.word_env = get_word_env(templates_dir)
 
     def render_and_save(self, context: dict, output_path: Path):
-        metadata = context.get("metadata", {})
-        doc_type = metadata.get("type", {})
+        metadata = context.get("metadata") or {}
+        doc_type = str(metadata.get("type") or "passport").strip()
+        template_doc_type = "tk" if doc_type == "ts" else doc_type
 
         # 1. КОНФИГУРАЦИЯ СБОРКИ (Читаем из metadata)
-        master_name = metadata.get("master_title", "base")
-        language_option = metadata.get("language", "rus-eng")
+        master_name = (metadata.get("master_title") or "base")
+        language_option = (metadata.get("language") or "rus-eng")
 
         # Строим пути согласно новой структуре ms_word/...
         ms_word_dir = self.templates_dir / "ms_word"
         master_path = ms_word_dir / "masters" / f"{master_name}_{language_option}.docx"
-        body_path = ms_word_dir / "bodies" / f"{doc_type}_{language_option}.docx"
+        body_path = ms_word_dir / "bodies" / f"{template_doc_type}_{language_option}.docx"
         sections_dir = ms_word_dir / "sections"
 
         # Защита: если указанный мастер-шаблон не найден, откатываемся к базовому
@@ -62,61 +63,62 @@ class ModularDocxBuilder:
         rendered_sections = {}
 
         # Активируем сборку файлов Приложений, если для них есть данные в ТТ
-        tk_reqs = context.get("tk_technical_requirements", {})
-        if tk_reqs.get("defectation_card_data"):
-            context["tk_appendix_a"] = True
-        if tk_reqs.get("replaced_parts_data"):
-            context["tk_appendix_b"] = True
-        if tk_reqs.get("clearances_data"):
-            context["tk_appendix_v"] = True
-        if tk_reqs.get("torques_data"):
-            context["tk_appendix_g"] = True
-        if tk_reqs.get("materials_data"):
-            context["tk_appendix_d"] = True
-        if tk_reqs.get("measuring_instruments_data"):
-            context["tk_appendix_e"] = True
+        tk_reqs = context.get("tk_technical_requirements") or {}
+        if isinstance(tk_reqs, dict):
+            if tk_reqs.get("defectation_card_data"):
+                context["tk_appendix_a"] = True
+            if tk_reqs.get("replaced_parts_data"):
+                context["tk_appendix_b"] = True
+            if tk_reqs.get("clearances_data"):
+                context["tk_appendix_v"] = True
+            if tk_reqs.get("torques_data"):
+                context["tk_appendix_g"] = True
+            if tk_reqs.get("materials_data"):
+                context["tk_appendix_d"] = True
+            if tk_reqs.get("measuring_instruments_data"):
+                context["tk_appendix_e"] = True
 
         for sec_key in all_sections:
-            if context.get(sec_key):
+            sec_data = context.get(sec_key)
+            if not sec_data:
+                continue
+            # Защита от пустых субдокументов (краш Word)
+            if isinstance(sec_data, dict) and sec_data.get("has_data") is False:
+                continue
 
-                # 1. Пытаемся найти специфичный для шаблона файл (например, nikimt_...)
-                sec_file = sections_dir / doc_type / f"{master_name}_{sec_key}_{language_option}.docx"
+            # 1. Ищем специфичный шаблон
+            sec_file = sections_dir / template_doc_type / f"{master_name}_{sec_key}_{language_option}.docx"
+            if not sec_file.exists():
+                sec_file = sections_dir / "repair" / f"{master_name}_{sec_key}_{language_option}.docx"
+            if not sec_file.exists():
+                sec_file = sections_dir / "common" / f"{master_name}_{sec_key}_{language_option}.docx"
+
+            # 2. Фолбэк на base_
+            if not sec_file.exists():
+                logger.debug(f"Кастомный {master_name}_{sec_key} не найден. Используем base_...")
+                sec_file = sections_dir / template_doc_type / f"base_{sec_key}_{language_option}.docx"
                 if not sec_file.exists():
-                    sec_file = sections_dir / "repair" / f"{master_name}_{sec_key}_{language_option}.docx"
+                    sec_file = sections_dir / "repair" / f"base_{sec_key}_{language_option}.docx"
                 if not sec_file.exists():
-                    sec_file = sections_dir / "common" / f"{master_name}_{sec_key}_{language_option}.docx"
+                    sec_file = sections_dir / "common" / f"base_{sec_key}_{language_option}.docx"
 
-                # 2. ФОЛБЭК: Если кастомного файла нет, берем базовый (base_...)
-                if not sec_file.exists():
-                    logger.debug(f"Кастомный {master_name}_{sec_key} не найден. Используем base_...")
-                    sec_file = sections_dir / doc_type / f"base_{sec_key}_{language_option}.docx"
-                    if not sec_file.exists():
-                        sec_file = sections_dir / "repair" / f"base_{sec_key}_{language_option}.docx"
-                    if not sec_file.exists():
-                        sec_file = sections_dir / "common" / f"base_{sec_key}_{language_option}.docx"
+            if sec_file.exists():
+                logger.info(f"[ModularBuilder] Сборка раздела: {sec_key}")
+                sec_tpl = DocxTemplate(sec_file)
+                sec_factory = TableFactory(sec_tpl, master_name=master_name)
 
-                if sec_file.exists():
-                    logger.info(f"[ModularBuilder] Сборка раздела: {sec_key}")
-                    sec_tpl = DocxTemplate(sec_file)
-                    sec_factory = TableFactory(sec_tpl, master_name=master_name)
+                sec_context = context.copy()
+                self._inject_signatures(sec_context, sec_tpl)
+                self._inject_tables_for_section(sec_key, sec_context, sec_factory, template_doc_type)
 
-                    sec_context = context.copy()
+                sec_tpl.render(sec_context, jinja_env=self.word_env)
 
-                    self._inject_signatures(sec_context, sec_tpl)
-
-                    # Инъекция таблиц строго в нужный раздел
-                    self._inject_tables_for_section(sec_key, sec_context, sec_factory, doc_type)
-
-                    sec_tpl.render(sec_context)
-
-                    # Сохраняем раздел в поток
-                    stream = io.BytesIO()
-                    sec_tpl.save(stream)
-                    stream.seek(0)
-
-                    rendered_sections[f"sec_{sec_key}"] = body_tpl.new_subdoc(stream)
-                else:
-                    logger.warning(f"[ModularBuilder] Файл раздела не найден: {sec_key}_{language_option}.docx")
+                stream = io.BytesIO()
+                sec_tpl.save(stream)
+                stream.seek(0)
+                rendered_sections[f"sec_{sec_key}"] = body_tpl.new_subdoc(stream)
+            else:
+                logger.warning(f"[ModularBuilder] Файл раздела не найден: {sec_key}_{language_option}.docx")
 
         # ==============================================================
         # ЭТАП 2: СБОРКА ТЕЛА С ОГЛАВЛЕНИЕМ (BODY)
@@ -125,7 +127,7 @@ class ModularDocxBuilder:
         body_context = context.copy()
         body_context.update(rendered_sections)
 
-        body_tpl.render(body_context)
+        body_tpl.render(body_context, jinja_env=self.word_env)
 
         body_stream = io.BytesIO()
         body_tpl.save(body_stream)
@@ -141,7 +143,7 @@ class ModularDocxBuilder:
 
         self._inject_signatures(master_context, master_tpl)
 
-        master_tpl.render(master_context)
+        master_tpl.render(master_context, jinja_env=self.word_env)
 
         output_path.parent.mkdir(parents=True, exist_ok=True)
         master_tpl.save(output_path)
@@ -272,7 +274,8 @@ class ModularDocxBuilder:
 
         elif sec_key == "ve":
             ve_data = context.get("ve_data", {})
-            context["ve_table"] = factory.build_ve_table(ve_data, language=context.get("metadata", {}).get("language", "rus-eng"))
+            context["ve_table"] = factory.build_ve_table(ve_data, language=context.get("metadata", {}).get("language",
+                                                                                                           "rus-eng"))
 
         elif sec_key == "repair_docs":
             docs_data = context.get("repair_docs_data", {})
@@ -282,9 +285,13 @@ class ModularDocxBuilder:
             )
 
         elif sec_key == "zik_repair":
-            zik_data = context.get("zik_repair_data", {})
+            raw_zik = context.get("zik_repair_data") or {}
+            safe_zik = {
+                k: (v if isinstance(v, dict) else {})
+                for k, v in raw_zik.items()
+            } if isinstance(raw_zik, dict) else {}
             context["zik_repair_table"] = factory.build_zik_repair_table(
-                zik_data,
+                safe_zik,
                 language=context.get("metadata", {}).get("language", "rus-eng")
             )
 
@@ -375,13 +382,13 @@ class ModularDocxBuilder:
                 ["Обозначение", "Возможный дефект", "Метод установления дефекта", "Средство измерения",
                  "Заключение и рекомендуемые методы ремонта", "Требования после ремонта"],
                 reqs.get("defectation_card_data", {}).get("rus", []),
-                [2.5, 3.5, 3.0, 3.0, 3.0, 2.0]
+                [3.0, 3.0, 3.0, 3.0, 3.0, 3.0]
             )
             context["tk_defectation_card_eng"] = factory.build_generic_table(
                 ["Designation", "Possible defect", "Defect detection method", "Measuring instrument",
                  "Conclusion and recommended repair methods", "Requirements after repair"],
                 reqs.get("defectation_card_data", {}).get("eng", []),
-                [2.5, 3.5, 3.0, 3.0, 3.0, 2.0]
+                [3.0, 3.0, 3.0, 3.0, 3.0, 3.0]
             )
 
         elif sec_key == "tk_appendix_b":
@@ -479,13 +486,13 @@ class ModularDocxBuilder:
                 ["Наименование оборудования", "Обозначение оборудования по КД", "Количество единиц в системе",
                  "Технологическое обозначение"],
                 po.get("po_data", {}).get("rus", []),
-                [6.0, 5.0, 3.0, 3.0]
+                [6.0, 5.0, 3.0, 3.6]
             )
             context["toir_po_table_eng"] = factory.build_generic_table(
                 ["Equipment name", "Equipment designation by DD", "Number of units in system",
                  "Technological designation"],
                 po.get("po_data", {}).get("eng", []),
-                [6.0, 5.0, 3.0, 3.0]
+                [6.0, 5.0, 3.0, 3.6]
             )
 
         elif sec_key == "toir_ksc":

@@ -1,27 +1,85 @@
+from __future__ import annotations
+
+import logging
+from contextlib import asynccontextmanager
 from fastapi import FastAPI
-from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
-from app.api.routers import docs
-from fastapi.responses import HTMLResponse
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
-app = FastAPI(title="Callidus", version="2.0")
+from app.core.config import settings
+from app.core.logger import logger
+from app.core.database import SessionLocal
+from app.api.routers.trash import purge_expired_trash
+from app.api.dependencies import get_worker
+from app.api.routers import (
+    settings as settings_router,
+    projects as projects_router,
+    equipment as equipment_router,
+    tasks as tasks_router,
+    docs as docs_router,
+    quality as quality_router,
+)
+from app.api.routers import directories as directories_router, trash as trash_router
 
-# Настройка CORS для работы с фронтендом
+
+class PollingAccessFilter(logging.Filter):
+    """Скрывает из консоли частые GET-запросы поллинга очереди и дашборда."""
+    def filter(self, record: logging.LogRecord) -> bool:
+        msg = record.getMessage()
+        return "/api/jobs/" not in msg and "/api/docs/status/" not in msg
+
+
+logging.getLogger("uvicorn.access").addFilter(PollingAccessFilter())
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    with SessionLocal() as db:
+        purge_expired_trash(db)
+    settings.ensure_directories()
+    worker = get_worker()
+    worker.start()
+    logger.info(f"=== {settings.APP_NAME} v{settings.APP_VERSION} запущен ===")
+    try:
+        yield
+    finally:
+        worker.stop()
+        logger.info(f"=== {settings.APP_NAME} остановлен ===")
+
+
+app = FastAPI(
+    title=settings.APP_NAME,
+    version=settings.APP_VERSION,
+    lifespan=lifespan,
+)
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # В продакшене укажите точный домен фронтенда
+    allow_origins=["*"],
+    allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-# Монтируем папки хранилища, чтобы файлы были доступны для скачивания по прямым ссылкам
-app.mount("/downloads", StaticFiles(directory="storage/outputs"), name="downloads")
-app.mount("/archives", StaticFiles(directory="storage/archives"), name="archives")
+# API-роутеры
+app.include_router(settings_router.router, prefix="/api", tags=["Dashboard & Settings"])
+app.include_router(projects_router.router, prefix="/api/projects", tags=["Projects"])
+app.include_router(equipment_router.router, prefix="/api/equipment", tags=["Equipment"])
+app.include_router(tasks_router.router, prefix="/api/tasks", tags=["Tasks & Matrix"])
+app.include_router(docs_router.router, prefix="/api", tags=["Documents & Jobs"])
+app.include_router(directories_router.router, prefix="/api/directories", tags=["Directories"])
+app.include_router(trash_router.router, prefix="/api/trash", tags=["Trash"])
+app.include_router(quality_router.router, prefix="/api", tags=["Quality, Remarks & ESKD"])
 
-# Подключаем роутеры
-app.include_router(docs.router, prefix="/api/docs", tags=["Documents"])
+# Раздача статических файлов фронтенда (JS/CSS/vendor)
+if settings.FRONTEND_DIR.exists():
+    app.mount("/static", StaticFiles(directory=str(settings.FRONTEND_DIR)), name="static")
 
-@app.get("/", response_class=HTMLResponse)
-async def serve_frontend():
-    with open("frontend/index.html", "r", encoding="utf-8") as f:
-        return f.read()
+
+@app.get("/", include_in_schema=False)
+def serve_frontend():
+    index_file = settings.FRONTEND_DIR / "index.html"
+    if index_file.exists():
+        return FileResponse(index_file)
+    return {"message": f"{settings.APP_NAME} API running. Open /docs for Swagger UI."}

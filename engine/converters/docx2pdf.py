@@ -1,4 +1,5 @@
-import os
+from __future__ import annotations
+
 import logging
 from pathlib import Path
 import pythoncom
@@ -7,55 +8,108 @@ import win32com.client
 logger = logging.getLogger("callidus")
 
 
-class PdfConverter:
-    def convert(self, source_path: Path, output_pdf: Path):
-        """
-        Открывает DOCX через MS Word, принудительно обновляет поля (номера страниц,
-        оглавление) и сохраняет идеальный PDF и обновленный DOCX.
-        """
-        source_str = str(source_path.resolve())
-        pdf_str = str(output_pdf.resolve())
+class WordComSession:
+    """
+    Держит один невидимый процесс WINWORD.EXE на серию конвертаций
+    и периодически перезапускает его, чтобы не накапливать утечки памяти Office.
+    """
 
-        # Обязательная инициализация COM для многопоточных серверов (FastAPI)
+    def __init__(self, restart_every: int = 30) -> None:
+        self.restart_every = max(1, restart_every)
+        self._word = None
+        self._processed = 0
+        self._com_initialized = False
+
+    def __enter__(self) -> "WordComSession":
         pythoncom.CoInitialize()
+        self._com_initialized = True
+        self._start_word()
+        return self
 
-        word = None
+    def __exit__(self, exc_type, exc_val, exc_tb) -> None:
+        self._quit_word()
+        if self._com_initialized:
+            pythoncom.CoUninitialize()
+            self._com_initialized = False
+
+    def _start_word(self) -> None:
+        self._word = win32com.client.DispatchEx("Word.Application")
+        self._word.Visible = False
+        self._word.DisplayAlerts = 0  # wdAlertsNone
+        self._processed = 0
+
+    def _quit_word(self) -> None:
+        if self._word is not None:
+            try:
+                self._word.Quit()
+            except Exception as e:
+                logger.warning(f"[WordComSession] Ошибка при закрытии Word: {e}")
+            finally:
+                self._word = None
+
+    def _ensure_word(self) -> None:
+        if self._word is None or self._processed >= self.restart_every:
+            self._quit_word()
+            self._start_word()
+
+    def update_and_export_pdf(
+        self,
+        source_docx: Path,
+        output_pdf: Path | None = None,
+    ) -> int:
+        """
+        Открывает DOCX, обновляет поля (включая колонтитулы) и оглавление,
+        пересохраняет DOCX и (если задан output_pdf) экспортирует PDF.
+        Возвращает количество страниц документа.
+        """
+        self._ensure_word()
         doc = None
         try:
-            # Запускаем невидимый процесс Word (DispatchEx создает независимый процесс)
-            word = win32com.client.DispatchEx("Word.Application")
-            word.Visible = False
-            word.DisplayAlerts = False  # Отключаем всплывающие окна
+            doc = self._word.Documents.Open(str(source_docx.resolve()))
 
-            logger.debug(f"[PdfConverter] Открытие файла в MS Word: {source_path.name}")
-            doc = word.Documents.Open(source_str)
-
-            # 1. Принудительно обновляем все поля (номера страниц, перекрестные ссылки)
+            # 1. Обновляем поля в основном теле и колонтитулах
             doc.Fields.Update()
+            for section in doc.Sections:
+                for idx in (1, 2, 3):  # Primary, FirstPage, EvenPages
+                    section.Headers(idx).Range.Fields.Update()
+                    section.Footers(idx).Range.Fields.Update()
 
-            # 2. Принудительно обновляем Оглавление (Table of Contents)
+            # 2. Обновляем оглавление (TOC)
             if doc.TablesOfContents.Count > 0:
                 for toc in doc.TablesOfContents:
                     toc.Update()
 
-            # Сохраняем обновленный Word-документ (чтобы при открытии DOCX оглавление уже было готово)
+            # 3. Вычисляем итоговое число страниц (wdStatisticPages = 2)
+            doc.Repaginate()
+            page_count = int(doc.ComputeStatistics(2))
+
+            # Сохраняем обновленный DOCX
             doc.Save()
 
-            # 3. Экспортируем в PDF. 17 - это константа wdFormatPDF
-            logger.debug(f"[PdfConverter] Сохранение PDF: {output_pdf.name}")
-            doc.SaveAs(pdf_str, FileFormat=17)
+            # Экспортируем PDF (wdFormatPDF = 17)
+            if output_pdf is not None:
+                output_pdf.parent.mkdir(parents=True, exist_ok=True)
+                doc.SaveAs(str(output_pdf.resolve()), FileFormat=17)
 
-        except Exception as e:
-            logger.error(f"[PdfConverter] Ошибка при работе с COM-объектом Word: {e}")
-            raise e
+            self._processed += 1
+            return page_count
+
+        except Exception:
+            # При сбое COM перезапускаем процесс перед следующим файлом
+            self._quit_word()
+            raise
         finally:
-            # Строго обязательно закрываем документ и процесс, иначе в диспетчере задач повиснут процессы WINWORD.EXE
             if doc is not None:
-                doc.Close(SaveChanges=0)  # 0 = wdDoNotSaveChanges
-            if word is not None:
-                word.Quit()
+                try:
+                    doc.Close(SaveChanges=0)
+                except Exception:
+                    pass
 
-            # Освобождаем COM-ресурсы потока
-            pythoncom.CoUninitialize()
 
+class PdfConverter:
+    """Обратная совместимость для одиночной конвертации через pipeline.convert_to_pdf()."""
+
+    def convert(self, source_path: Path, output_pdf: Path) -> Path:
+        with WordComSession(restart_every=1) as session:
+            session.update_and_export_pdf(source_path, output_pdf)
         return output_pdf

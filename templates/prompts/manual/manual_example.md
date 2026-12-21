@@ -1,65 +1,22 @@
 {
-  "metadata": {
-    "type": "manual",
-    "document_name_rus": "Руководство по эксплуатации",
-    "document_name_eng": "Operation manual",
-    "document_designation": "00KPB10CP003 РЭ",
-    "document_kks": "ТДГУ.00KPB10CP003", 
-    "master_title": "base",
-    "language": "rus-eng"
-  },
-  "company": {
-    "okpd_code": "26.51.52.110",
-    "company_full_name_rus": "Акционерное общество “Научно-исследовательский и конструкторский институт монтажной технологии - Атомстрой”",
-    "company_full_name_eng": "Joint Stock Company “Research and Design Institute of Installation Technology – Atomstroy”",
-    "company_short_name_rus": "АО “НИКИМТ-Атомстрой”",
-    "company_short_name_eng": "JSC “NIKIMT-Atomstroy”",
-    "designer_rus": null,
-    "designer_eng": null,
-    "inspector_rus": null,
-    "inspector_eng": null,
-    "approver_rus": null,
-    "approver_eng": null,
-    "approve_date": null,
-    "inspection_date": null,
-    "design_date": null,
-    "registration_date": null,
-    "inv_num": null
-  },
-  "unit": {
-    "kks_code": [
-      "00KPB10CP003"
-    ],
-    "product_system_rus": "Система сжигания ТРО",
-    "product_system_eng": "COMBUSTION SYSTEM SRW",
-    "product_building_rus": "АЭС «АККУЮ» 1, 2, 3, 4",
-    "product_building_eng": "AKKUYU NPP 1, 2, 3, 4",
-    "product_name_rus": "Реле давления",
-    "product_name_eng": "Pressure switch",
-    "product_name_2_rus": "реле давления",
-    "product_name_2_eng": "pressure switch",
-    "product_brand": "Festo",
-    "product_model": [
-      "PEV-1/4-B-OD"
-    ]
+  "manual_params": {
+    "product_name_2_rus": "клапанов запорных",
+    "product_name_2_eng": "globe shut-off valves"
   },
   "introduction": {
     "personnel": {
-      "rus": "К обслуживанию изделия допускается обученный и квалифицированный персонал, изучивший настоящее руководство по эксплуатации, правила техники безопасности и имеющий соответствующую группу по электробезопасности.",
-      "eng": "Only trained and qualified personnel who have studied this operation manual, safety rules, and have the appropriate electrical safety group are allowed to service the product.",
-      "electrical": {
-        "safety_group": "III",
-        "max_voltage": "250"
-      },
-      "welding": false
+      "rus": "К эксплуатации и техническому обслуживанию клапанов допускается квалифицированный персонал не ниже 3-го разряда, изучивший настоящее руководство по эксплуатации, прошедший инструктаж по охране труда и пожарной безопасности. Сварочные работы при приварке к трубопроводам выполняют аттестованные сварщики по ПНАЭ Г-7-003-87.",
+      "eng": "Qualified personnel of at least 3rd grade who have studied this operation manual and completed occupational health and fire safety briefing are allowed to operate and maintain the valves. Welding operations for pipeline installation shall be performed by welders certified per ПНАЭ Г-7-003-87.",
+      "electrical": null,
+      "welding": true
     },
     "hazard": {
-      "rus": "Опасность воздействия избыточного давления рабочей среды при разгерметизации пневматических соединений, а также опасность поражения электрическим током при подключении под напряжением.",
-      "eng": "Danger of exposure to overpressure of the working medium during depressurization of pneumatic connections, as well as the danger of electrical shock when connecting under voltage.",
+      "rus": "При эксплуатации клапанов возможно воздействие избыточного давления рабочей среды до 4,0 МПа и температуры до 150 °С (до 500 °С для дренажа газовыхлопа 00XJR), а также пожароопасных сред (дизельное топливо, моторное масло). Запрещается выполнять разборку, подтяжку крепежа и ремонт клапана под давлением.",
+      "eng": "During valve operation, hazards include working medium overpressure up to 4.0 MPa, temperatures up to 150 °C (up to 500 °C for exhaust gas drain 00XJR), and flammable media (diesel fuel, lube oil). Disassembly, fastener tightening, and repair under pressure are prohibited.",
       "high_pressure": true,
-      "high_temperature": false,
+      "high_temperature": true,
       "radiation": false,
-      "voltage": true
+      "voltage": false
     }
   },
   "description_and_operation": {
@@ -67,174 +24,192 @@
       "purpose": {
         "rus": {
           "text": null,
-          "product_name": "Реле давления",
-          "designation": "PEV-1/4-B-OD",
-          "purpose": "контроля и сигнализации достижения заданных уровней избыточного давления газов или жидкостей",
-          "application": "технологическая система сжигания ТРО 00KPB10-59",
+          "product_name": "Клапаны запорные",
+          "designation": "ТДГУ.491.03.10.00.000 ... ТДГУ.491.03.80.00.000",
+          "purpose": "полного перекрытия потока рабочей среды в трубопроводах вспомогательных систем резервной дизель-генераторной установки (РДГУ)",
+          "application": "системы охлаждения (00XJG), топливная (00XJN), масляная (00XJV), пускового воздуха (00XJX) и дренажа газовыхлопа (00XJR) зданий РДЭС АЭС «Аккую»",
           "parameters": [
-            "Рабочее давление: 1 ... 12 bar",
-            "Температура среды: -20 ... 80 °C"
+            "Условный проход DN: от 15 до 150 мм",
+            "Расчётное давление Pp: 1,0 и 4,0 МПа",
+            "Расчётная температура Tp: до 150 °С (до 500 °С для 00XJR)"
           ],
-          "dimensions": [
-            "78 x 30 x 40 мм"
-          ],
-          "operating_conditions": "размещение в технологических помещениях, окружающая температура -20 ... +80 °С, отсутствие агрессивных сред"
+          "dimensions": null,
+          "operating_conditions": "установка в помещениях зданий РДЭС (Кат. 4 / Атм. II) и на открытых площадках (Кат. 1 / Атм. III) по ГОСТ 15150-69"
         },
         "eng": {
           "text": null,
-          "product_name": "Pressure switch",
-          "designation": "PEV-1/4-B-OD",
-          "purpose": "monitoring and signalling when preset pressure values are reached",
-          "application": "solid radioactive waste incineration technological system 00KPB10-59",
+          "product_name": "Globe shut-off valves",
+          "designation": "ТДГУ.491.03.10.00.000 ... ТДГУ.491.03.80.00.000",
+          "purpose": "complete shut-off of the working medium flow in pipelines of auxiliary systems of the emergency diesel generator unit (EDG)",
+          "application": "cooling (00XJG), fuel oil (00XJN), lube oil (00XJV), starting air (00XJX), and exhaust gas drain (00XJR) systems of Akkuyu NPP EDG buildings",
           "parameters": [
-            "Operating pressure: 1 ... 12 bar",
-            "Medium temperature: -20 ... 80 °C"
+            "Nominal diameter DN: 15 to 150 mm",
+            "Design pressure Pp: 1.0 and 4.0 MPa",
+            "Design temperature Tp: up to 150 °C (up to 500 °C for 00XJR)"
           ],
-          "dimensions": [
-            "78 x 30 x 40 mm"
-          ],
-          "operating_conditions": "installation in technological premises, ambient temperature -20 ... +80 °C, absence of aggressive media"
+          "dimensions": null,
+          "operating_conditions": "installation inside EDG buildings (Cat. 4 / Atm. II) and outdoors (Cat. 1 / Atm. III) per ГОСТ 15150-69"
         }
       },
       "specifications": {
         "rus": {
-          "Параметры измеряемой среды": {
-            "Измеряемая величина": "Избыточное давление",
-            "Рабочая среда": "Сжатый воздух в соответствии с ISO 8573-1:2010 [7:-:-], вода",
-            "Диапазон регулирования уставки, бар": "1 ... 12",
-            "Допускаемый диапазон давления, бар": "0 ... 12",
-            "Температура рабочей среды, °C": "от минус 20 до плюс 80"
+          "Классификационные параметры оборудования АЭС": {
+            "Класс безопасности по НП-001-15": "2О",
+            "Группа оборудования по ПНАЭ Г-7-008-89": "B",
+            "Категория сейсмостойкости по НП-031-01": "I",
+            "Категория обеспечения качества": "QA2"
           },
-          "Электрические параметры": {
-            "Функция переключающего элемента": "Однополюсный перекидной контакт (переключатель)",
-            "Максимальная частота переключения, Гц": "3",
-            "Максимальное переменное напряжение переключения AC, В": "250",
-            "Максимальное постоянное напряжение переключения DC, В": "125",
-            "Максимальный выходной ток, мА": "5000",
-            "Минимальный ток нагрузки": "1 мА при 24 В, 10 мА при 10 В, 100 мА при 5 В"
+          "Основные технические параметры": {
+            "Условный проход DN, мм": "15, 25, 40, 50, 65, 80, 100, 150",
+            "Расчётное давление Pp, МПа": "1,0; 4,0",
+            "Расчётная температура Tp, °С": "150 (500 для ТДГУ.491.03.23.00.000)",
+            "Рабочие среды": "Вода с антикоррозионной присадкой и этиленгликолем, моторное масло, дизельное топливо, сжатый воздух, конденсат выхлопных газов",
+            "Класс герметичности затвора по ГОСТ 9544-2015": "Класс A или B (согласно ТЗ и СБ)",
+            "Тип управления": "Ручной (маховик)",
+            "Присоединение к трубопроводу": "Под приварку"
           },
-          "Конструктивные и эксплуатационные характеристики": {
-            "Электрическое подключение": "Штекерный разъем типа A по EN 175301-803 (DIN 43650)",
-            "Пневматическое присоединение": "G 1/4",
-            "Материал корпуса": "Алюминиевое литье под давлением",
-            "Материал контактов": "Серебро",
-            "Степень защиты оболочки": "IP65",
-            "Масса изделия, г": "194"
+          "Материалы и масса": {
+            "Материал корпуса": "ASTM A105N / ASTM A216 WCB (углеродистая сталь); ASTM A182 F316 / ASTM A351 CF8 (коррозионно-стойкая сталь)",
+            "Масса клапана, кг": "от 3,21 (DN 15) до 99,8 (DN 150)"
           }
         },
         "eng": {
-          "Process medium parameters": {
-            "Measured variable": "Relative pressure",
-            "Operating medium": "Compressed air to ISO 8573-1:2010 [7:-:-], water",
-            "Adjustable threshold range, bar": "1 ... 12",
-            "Permitted pressure range, bar": "0 ... 12",
-            "Medium temperature, °C": "from minus 20 to plus 80"
+          "NPP equipment classification parameters": {
+            "Safety class per НП-001-15": "2O",
+            "Equipment group per ПНАЭ Г-7-008-89": "B",
+            "Seismic category per НП-031-01": "I",
+            "Quality assurance category": "QA2"
           },
-          "Electrical parameters": {
-            "Switching element function": "Changeover switch (SPDT)",
-            "Max. switching frequency, Hz": "3",
-            "Max. switching voltage AC, V": "250",
-            "Max. switching voltage DC, V": "125",
-            "Max. output current, mA": "5000",
-            "Min. load current": "1 mA at 24 V, 10 mA at 10 V, 100 mA at 5 V"
+          "Basic technical parameters": {
+            "Nominal diameter DN, mm": "15, 25, 40, 50, 65, 80, 100, 150",
+            "Design pressure Pp, MPa": "1.0; 4.0",
+            "Design temperature Tp, °C": "150 (500 for ТДГУ.491.03.23.00.000)",
+            "Working media": "Water with corrosion inhibitor and ethylene glycol, lube oil, diesel fuel, compressed air, exhaust gas condensate",
+            "Seat tightness class per ГОСТ 9544-2015": "Class A or B (per TS and assembly drawing)",
+            "Operation type": "Manual (handwheel)",
+            "End connection": "Butt-weld"
           },
-          "Design and operational characteristics": {
-            "Electrical connection": "Plug connector form A to EN 175301-803 (DIN 43650)",
-            "Pneumatic connection": "G 1/4",
-            "Material housing": "Die-cast aluminium",
-            "Material switch contact": "Silver",
-            "Ingress protection rating": "IP65",
-            "Product weight, g": "194"
+          "Materials and mass": {
+            "Body material": "ASTM A105N / ASTM A216 WCB (carbon steel); ASTM A182 F316 / ASTM A351 CF8 (stainless steel)",
+            "Valve mass, kg": "3.21 (DN 15) to 99.8 (DN 150)"
           }
         }
       },
       "composition": {
         "rus": {
-          "text": "Реле давления представляет собой законченное механическое устройство со встроенным пневмоэлектрическим датчиком и переключающими контактами. Поставляется без штекерной розетки (OD).",
-          "main_parts": null,
-          "spare_parts_kits": null,
-          "modifications_differences": null,
+          "text": null,
+          "main_parts": [
+            {
+              "name": "Корпус с вваренным седлом и патрубками под приварку",
+              "designation": "По СБ",
+              "location": "Основание клапана"
+            },
+            {
+              "name": "Крышка с сальниковой камерой и бугельной головкой",
+              "designation": "По СБ",
+              "location": "Соединена с корпусом на шпильках через прокладку"
+            },
+            {
+              "name": "Шпиндель с золотником",
+              "designation": "По СБ",
+              "location": "Внутри корпуса и крышки"
+            },
+            {
+              "name": "Узел сальникового уплотнения (набивка ТРГ, грундбукса, нажимная планка)",
+              "designation": "По СБ",
+              "location": "В верхней части крышки"
+            },
+            {
+              "name": "Маховик ручного управления",
+              "designation": "По СБ",
+              "location": "На верхнем хвостовике шпинделя"
+            }
+          ],
+          "spare_parts_kits": "Согласно ведомости ЗИП на ремонт (ЗИК) соответствующего типоразмера",
+          "modifications_differences": "Типоразмеры различаются условным проходом (DN 15–150), расчётным давлением (1,0 и 4,0 МПа) и материалом корпуса (ASTM A105N / WCB или ASTM A182 F316 / CF8)",
           "division_scheme_image": null
         },
         "eng": {
-          "text": "The pressure switch is a self-contained mechanical device with an integrated pneumatic-electric transducer and switching contacts. It is supplied without plug socket (OD).",
-          "main_parts": null,
-          "spare_parts_kits": null,
-          "modifications_differences": null,
+          "text": null,
+          "main_parts": [
+            {
+              "name": "Body with welded seat and butt-weld ends",
+              "designation": "Per assembly drawing",
+              "location": "Valve base"
+            },
+            {
+              "name": "Bonnet with stuffing box chamber and yoke",
+              "designation": "Per assembly drawing",
+              "location": "Bolted to the body via gasket"
+            },
+            {
+              "name": "Stem with disc",
+              "designation": "Per assembly drawing",
+              "location": "Inside body and bonnet"
+            },
+            {
+              "name": "Stuffing box seal assembly (expanded graphite packing, gland follower, gland flange)",
+              "designation": "Per assembly drawing",
+              "location": "Upper bonnet section"
+            },
+            {
+              "name": "Manual operating handwheel",
+              "designation": "Per assembly drawing",
+              "location": "Upper stem end"
+            }
+          ],
+          "spare_parts_kits": "Per the repair spare parts list (ZIK) of the respective valve size",
+          "modifications_differences": "Valve sizes differ in nominal diameter (DN 15–150), design pressure (1.0 and 4.0 MPa), and body material (ASTM A105N / WCB or ASTM A182 F316 / CF8)",
           "division_scheme_image": null
         }
       },
       "operation": {
-        "rus": "При повышении давления измеряемой среды выше установленного порогового значения мембрана прогибается, преодолевая усилие пружины, и воздействует на толкатель микропереключателя. При этом происходит замыкание или размыкание электрической цепи (переключение контактов). При понижении давления ниже порогового значения с учетом гистерезиса мембрана возвращается в исходное состояние.",
-        "eng": "When the measured medium pressure rises above the preset threshold value, the diaphragm deflects, overcoming the spring force, and acts on the microswitch plunger. This closes or opens the electrical circuit (contact switching). When the pressure drops below the threshold value, taking into account the hysteresis, the diaphragm returns to its initial state."
+        "rus": "Перекрытие потока рабочей среды осуществляется вращением маховика по часовой стрелке: поступательное движение шпинделя прижимает золотник к уплотнительной поверхности седла корпуса. Открытие клапана выполняется вращением маховика против часовой стрелки. Герметичность относительно внешней среды обеспечивается сальниковым уплотнением шпинделя и спирально-навитой прокладкой разъёма корпус–крышка.",
+        "eng": "Flow shut-off is achieved by rotating the handwheel clockwise: linear movement of the stem presses the disc against the body seat sealing surface. Opening is performed by rotating the handwheel counterclockwise. Tightness to the atmosphere is ensured by the stem stuffing box packing and the spiral-wound body-to-bonnet gasket."
       },
       "tools": {
         "rus": {
-          "text": "Для монтажа, настройки и технического обслуживания реле давления применяется стандартный слесарный инструмент и контрольно-измерительные приборы.",
+          "text": null,
           "list": [
             {
-              "tool": "Отвертка плоская",
-              "purpose": "регулировка уставки точки переключения",
+              "tool": "Набор гаечных ключей ГОСТ 2839-80",
+              "purpose": "подтяжки гаек сальника и разъёма корпус–крышка",
               "location": "Инструментальный ящик",
-              "specifications": "Ширина шлица 3...4 мм"
+              "specifications": "Размер зева 10–36 мм"
             },
             {
-              "tool": "Ключ гаечный рожковый SW 11",
-              "purpose": "регулировка гистерезиса",
+              "tool": "Ключ динамометрический предельный",
+              "purpose": "контролируемой затяжки крепежа при ТО и ремонте",
               "location": "Инструментальный ящик",
-              "specifications": "Размер зева 11 мм"
-            },
-            {
-              "tool": "Мультиметр",
-              "purpose": "контроль состояния переключающих контактов",
-              "location": "Инструментальный ящик",
-              "specifications": "Режим проверки проводимости цепи (прозвонка)"
-            },
-            {
-              "tool": "Контрольный манометр",
-              "purpose": "контроль давления при настройке уставки",
-              "location": "Инструментальный ящик",
-              "specifications": "Класс точности не ниже 0,4, диапазон 0...16 бар"
+              "specifications": "Диапазон 10–200 Н·м, погрешность ±4 %"
             }
           ]
         },
         "eng": {
-          "text": "For installation, adjustment, and maintenance of the pressure switch, standard locksmith tools and measuring instruments are used.",
+          "text": null,
           "list": [
             {
-              "tool": "Flat screwdriver",
-              "purpose": "switching point threshold adjustment",
+              "tool": "Wrench set ГОСТ 2839-80",
+              "purpose": "tightening gland flange and body-to-bonnet nuts",
               "location": "Toolbox",
-              "specifications": "Blade width 3...4 mm"
+              "specifications": "Jaw sizes 10–36 mm"
             },
             {
-              "tool": "Open-ended spanner SW 11",
-              "purpose": "hysteresis adjustment",
+              "tool": "Click-type torque wrench",
+              "purpose": "controlled fastener tightening during maintenance and repair",
               "location": "Toolbox",
-              "specifications": "Jaw size 11 mm"
-            },
-            {
-              "tool": "Multimeter",
-              "purpose": "monitoring of switching contacts state",
-              "location": "Toolbox",
-              "specifications": "Continuity test mode"
-            },
-            {
-              "tool": "Checking manometer",
-              "purpose": "pressure control during threshold adjustment",
-              "location": "Toolbox",
-              "specifications": "Accuracy class min. 0.4, range 0...16 bar"
+              "specifications": "Range 10–200 N·m, accuracy ±4%"
             }
           ]
         }
       },
       "marking_and_sealing": {
-        "rus": "Маркировка реле давления нанесена на фирменную табличку (шильдик), закрепленный на корпусе прибора. Маркировка содержит наименование изготовителя, модель, номер изделия (Part No.), диапазон давления, электрические параметры и серийный номер. Пломбирование корпуса на месте эксплуатации не требуется.",
-        "eng": "The marking of the pressure switch is applied on the nameplate attached to the housing. The marking contains the manufacturer name, model, product number (Part No.), pressure range, electrical parameters, and serial number. Sealing of the housing at the operation site is not required."
+        "rus": "На корпусе клапана и фирменной табличке нанесены: товарный знак изготовителя, обозначение КД, условный проход DN, расчётное давление Pp, марка материала корпуса, заводской номер и стрелка направления потока среды. Пломбирование при эксплуатации не требуется.",
+        "eng": "The valve body and nameplate are marked with: manufacturer trademark, KD designation, nominal diameter DN, design pressure Pp, body material grade, serial number, and flow direction arrow. Sealing during operation is not required."
       },
       "packaging": {
-        "rus": "Прибор поставляется в индивидуальной картонной коробке с амортизирующими вкладышами, обеспечивающими защиту от механических повреждений и атмосферных воздействий при транспортировании и хранении. В комплекте поставляется паспорт изделия.",
-        "eng": "The device is delivered in an individual cardboard box with shock-absorbing inserts that provide protection against mechanical damage and atmospheric influences during transportation and storage. The product passport is included in the package."
+        "rus": "Клапаны поставляются в деревянных ящиках с установленными защитными заглушками на патрубках под приварку и вложенной сопроводительной документацией в герметичном пакете.",
+        "eng": "Valves are delivered in wooden crates with protective plugs fitted on butt-weld ends and accompanying documentation enclosed in a sealed bag."
       }
     },
     "parts": null
@@ -245,19 +220,19 @@
         "text": null,
         "limitations_list": [
           {
-            "parameter": "Предельное рабочее давление",
-            "value": "1,2 МПа (12 бар)",
-            "consequence": "Разрушение измерительной мембраны, утечка измеряемой среды"
+            "parameter": "Давление рабочей среды",
+            "value": "Не выше Pp (1,0 или 4,0 МПа по типоразмеру)",
+            "consequence": "Нарушение герметичности уплотнений и прочности корпуса"
           },
           {
             "parameter": "Температура рабочей среды",
-            "value": "от минус 20 до плюс 80 °С",
-            "consequence": "Выход из строя уплотнений, погрешность срабатывания"
+            "value": "Не выше Tp (150 °С; 500 °С для 00XJR)",
+            "consequence": "Деградация уплотнений и снижение ресурса"
           },
           {
-            "parameter": "Температура окружающей среды",
-            "value": "от минус 20 до плюс 80 °С",
-            "consequence": "Отказ переключающего механизма"
+            "parameter": "Использование в качестве регулирующей арматуры",
+            "value": "Запрещено (только «открыто» / «закрыто»)",
+            "consequence": "Эрозионный износ седла и золотника, потеря герметичности"
           }
         ]
       },
@@ -265,19 +240,19 @@
         "text": null,
         "limitations_list": [
           {
-            "parameter": "Limit operating pressure",
-            "value": "1.2 MPa (12 bar)",
-            "consequence": "Destruction of the sensing diaphragm, process medium leakage"
+            "parameter": "Working medium pressure",
+            "value": "Not exceeding Pp (1.0 or 4.0 MPa depending on valve size)",
+            "consequence": "Loss of seal tightness and body integrity"
           },
           {
-            "parameter": "Medium temperature",
-            "value": "from minus 20 to plus 80 °C",
-            "consequence": "Failure of seals, switching error"
+            "parameter": "Working medium temperature",
+            "value": "Not exceeding Tp (150 °C; 500 °C for 00XJR)",
+            "consequence": "Seal degradation and reduced service life"
           },
           {
-            "parameter": "Ambient temperature",
-            "value": "from minus 20 to plus 80 °C",
-            "consequence": "Failure of switching mechanism"
+            "parameter": "Use as throttling / control valve",
+            "value": "Prohibited (open / closed positions only)",
+            "consequence": "Seat and disc erosion wear, loss of shut-off tightness"
           }
         ]
       }
@@ -285,47 +260,47 @@
     "preparation": {
       "rus": {
         "text": null,
-        "safety_measures": "Монтаж и демонтаж производить только при отсутствии давления в системе и при отключенном электрическом питании. Соблюдать правила техники безопасности при работе с сосудами под давлением и электроустановками до 1000 В.",
-        "fuel_and_lubricants": null,
-        "visual_inspection": "Проверить отсутствие внешних повреждений корпуса, резьбовой части штуцера и контактов штекерного разъема. Убедиться в наличии и целостности защитного колпачка.",
-        "workplace_inspection": "Убедиться, что место установки очищено от грязи и пыли, обеспечен свободный доступ для обслуживания и настройки прибора.",
-        "readiness_check": "Убедиться в соответствии параметров измеряемой среды (давление, температура) техническим характеристикам прибора.",
-        "controls_setup": "Перед включением установить винт регулировки уставки в крайнее положение против часовой стрелки (минимальный порог срабатывания).",
-        "orientation": "Реле давления может быть смонтировано в любом положении. Рекомендуется вертикальное положение с направлением пневматического штуцера вниз.",
+        "safety_measures": "Монтаж и расконсервацию выполнять при отсутствии давления в трубопроводе с соблюдением требований охраны труда и пожарной безопасности.",
+        "fuel_and_lubricants": "Проверить наличие антифрикционной смазки на ходовой резьбе шпинделя; при необходимости нанести тонкий слой смазки по КД.",
+        "visual_inspection": "Проверить комплектность, соответствие маркировки и KKS проекту, отсутствие повреждений корпуса, кромок под приварку и маховика.",
+        "workplace_inspection": "Очистить прилегающие участки трубопровода, обеспечить свободный доступ к маховику и сальниковому узлу.",
+        "readiness_check": "Удалить транспортные заглушки, выполнить расконсервацию внутренних полостей и кромок под приварку.",
+        "controls_setup": "При приварке к трубопроводу установить затвор клапана в приоткрытое положение (во избежание заклинивания от термических деформаций).",
+        "orientation": "Установить клапан строго по стрелке направления потока на корпусе (подача среды под золотник), предпочтительно маховиком вверх.",
         "readiness_states": null,
-        "interconnections": "Подсоединить реле к пневматической линии через штуцер G 1/4 с использованием уплотнения, обеспечивающего герметичность соединения. Подключить штекер кабеля к разъему.",
-        "turn_on_and_testing": "Подать напряжение питания на контакты. С помощью мультиметра или контрольного манометра проверить замыкание/размыкание контактов при изменении давления. При необходимости откорректировать уставку.",
+        "interconnections": "Приварить патрубки клапана к трубопроводу по аттестованной технологии сварки с последующим ВИК и неразрушающим контролем швов по ПНАЭ Г-7-010-89.",
+        "turn_on_and_testing": "После монтажа выполнить 3 полных цикла «открыто–закрыто», провести испытания совместно с трубопроводом и при необходимости подтянуть сальник.",
         "troubleshooting": [
           {
-            "problem": "Прибор не переключается при достижении давления",
-            "action": "Проверить правильность установки точки переключения винтом (3). Если уставка настроена верно, возможно повреждение мембраны — заменить прибор."
+            "problem": "Тугой ход маховика при опробовании",
+            "action": "Ослабить гайки нажимной планки сальника на 1/4 оборота, очистить и смазать ходовую резьбу шпинделя."
           },
           {
-            "problem": "Отсутствует выходной электрический сигнал",
-            "action": "Проверить правильность разделки кабеля и надежность подключения проводников к клеммам разъема по DIN 43650."
+            "problem": "Пропуск среды по сальнику при опрессовке",
+            "action": "Равномерно поочерёдно подтянуть гайки нажимной планки сальника без перекоса грундбуксы."
           }
         ]
       },
       "eng": {
         "text": null,
-        "safety_measures": "Installation and dismantling should be carried out only in the absence of pressure in the system and with the electrical power turned off. Observe safety rules when working with pressure vessels and electrical installations up to 1000 V.",
-        "fuel_and_lubricants": null,
-        "visual_inspection": "Check for external damage to the housing, threaded part of the fitting, and contacts of the plug connector. Ensure that the protective cap is present and intact.",
-        "workplace_inspection": "Ensure that the installation site is clean of dirt and dust, and free access is provided for maintenance and adjustment of the device.",
-        "readiness_check": "Ensure that the parameters of the measured medium (pressure, temperature) correspond to the technical specifications of the device.",
-        "controls_setup": "Before switching on, set the threshold adjusting screw to the extreme counterclockwise position (minimum switching threshold).",
-        "orientation": "The pressure switch can be mounted in any position. A vertical position with the pneumatic fitting pointing downwards is recommended.",
+        "safety_measures": "Perform installation and depreservation with zero pressure in the pipeline in compliance with occupational health and fire safety rules.",
+        "fuel_and_lubricants": "Check presence of anti-friction grease on the stem operating thread; apply a thin coat per KD if necessary.",
+        "visual_inspection": "Verify completeness, compliance of marking and KKS with design, absence of damage to body, weld bevels, and handwheel.",
+        "workplace_inspection": "Clean adjacent pipeline sections and ensure unobstructed access to the handwheel and stuffing box.",
+        "readiness_check": "Remove shipping plugs and depreserve internal cavities and weld bevels.",
+        "controls_setup": "During welding to the pipeline, set the valve disc slightly open to prevent jamming from thermal distortion.",
+        "orientation": "Install the valve strictly matching the flow arrow on the body (flow under the disc), preferably with handwheel pointing upward.",
         "readiness_states": null,
-        "interconnections": "Connect the pressure switch to the pneumatic line via the G 1/4 fitting using a seal that ensures the tight connection. Connect the cable plug to the connector.",
-        "turn_on_and_testing": "Apply power supply voltage to contacts. Check closing/opening of the contacts as the pressure changes using a multimeter or a checking manometer. Adjust the threshold if necessary.",
+        "interconnections": "Weld valve ends to the pipeline per a qualified welding procedure followed by VT and NDT per ПНАЭ Г-7-010-89.",
+        "turn_on_and_testing": "After installation, perform 3 full open-close cycles, test together with the pipeline, and retighten the stuffing box if required.",
         "troubleshooting": [
           {
-            "problem": "The device does not switch when the pressure is reached",
-            "action": "Check the correct setting of the switching point with adjusting screw (3). If the threshold is set correctly, the diaphragm may be damaged — replace the device."
+            "problem": "Stiff handwheel operation during trial",
+            "action": "Loosen gland flange nuts by 1/4 turn, clean and lubricate the stem operating thread."
           },
           {
-            "problem": "No output electrical signal",
-            "action": "Check the correct cable preparation and the reliability of connection of the conductors to the terminals of the DIN 43650 connector."
+            "problem": "Leakage through stuffing box during pressure test",
+            "action": "Uniformly and alternately tighten gland flange nuts without tilting the gland follower."
           }
         ]
       }
@@ -333,43 +308,53 @@
     "operation": {
       "rus": {
         "text": null,
-        "personnel_actions": "При нормальной работе системы реле давления функционирует в автоматическом режиме без постоянного участия обслуживающего персонала. Персонал осуществляет периодический визуальный осмотр прибора и контроль правильности его переключения по светодиодному индикатору (при использовании соответствующей Winkeldose).",
-        "operability_control": "Контроль работоспособности проводится путем проверки срабатывания контактов при периодическом тестовом повышении и понижении давления в системе с контролем по эталонному манометру.",
-        "operating_modes": "Реле работает в непрерывном режиме автоматического контроля давления. Настройки порогов срабатывания определяются регулировочным винтом.",
+        "personnel_actions": "Открывать и закрывать клапан плавным вращением маховика от руки без применения дополнительных рычагов и удлинителей.",
+        "operability_control": "Контроль работоспособности выполнять при плановых переключениях системы и опробованиях РДГУ по плавности хода шпинделя и отсутствию утечек.",
+        "operating_modes": "Клапан работает в двух крайних положениях: полностью открыт или полностью закрыт.",
         "mode_switching": null,
-        "initial_state_return": "При падении давления в системе ниже уставки с учетом гистерезиса прибор автоматически возвращается в исходное состояние.",
-        "turn_off_and_inspection": "После отключения системы сбросить давление в пневмолинии, отключить электропитание, осмотреть прибор на отсутствие утечек и механических повреждений.",
-        "fuel_and_lubricants_maintenance": null,
-        "safety_measures": "Запрещается производить любые работы по демонтажу или регулировке прибора на действующей системе под давлением или напряжением. Не допускается превышение предельных значений давления и электрической нагрузки.",
-        "troubleshooting": null
+        "initial_state_return": "После выполнения технологической операции вернуть клапан в штатное положение согласно эксплуатационной схеме системы.",
+        "turn_off_and_inspection": "При выводе контура в резерв или ремонт убедиться в закрытом положении затвора и отсутствии наружных протечек.",
+        "fuel_and_lubricants_maintenance": "Периодически обновлять антифрикционную смазку на открытой части ходовой резьбы шпинделя.",
+        "safety_measures": "Запрещается применять удлинители рычага для дожима маховика и производить разборку сальника при наличии давления в трубопроводе.",
+        "troubleshooting": [
+          {
+            "problem": "Негерметичность затвора в закрытом положении",
+            "action": "Вывести участок в ремонт, выполнить разборку клапана, очистку и притирку седла и золотника согласно ТДГУ.491.03.00.00.000 ТК."
+          }
+        ]
       },
       "eng": {
         "text": null,
-        "personnel_actions": "During normal system operation, the pressure switch functions automatically without constant participation of the operating personnel. The personnel carry out periodic visual inspection of the device and monitor the correctness of its switching by the LED indicator (when using the appropriate Winkeldose).",
-        "operability_control": "Operability control is carried out by checking the contact switching during periodic test pressure increase and decrease in the system with control by a reference manometer.",
-        "operating_modes": "The pressure switch operates in a continuous mode of automatic pressure control. The switching threshold settings are determined by the adjusting screw.",
+        "personnel_actions": "Open and close the valve by smoothly rotating the handwheel manually without using levers or wrench extensions.",
+        "operability_control": "Monitor operability during scheduled system switchovers and EDG tests by checking smooth stem travel and absence of leaks.",
+        "operating_modes": "The valve operates in two extreme positions: fully open or fully closed.",
         "mode_switching": null,
-        "initial_state_return": "When the pressure in the system drops below the threshold, taking into account the hysteresis, the device automatically returns to its initial state.",
-        "turn_off_and_inspection": "After switching off the system, depressurize the pneumatic line, turn off the power supply, inspect the device for leaks and mechanical damage.",
-        "fuel_and_lubricants_maintenance": null,
-        "safety_measures": "It is prohibited to carry out any work on dismantling or adjusting the device on an active system under pressure or voltage. Exceeding the limit values of pressure and electrical load is not allowed.",
-        "troubleshooting": null
+        "initial_state_return": "After completing the process operation, return the valve to its normal position per the system operating flow diagram.",
+        "turn_off_and_inspection": "When placing the loop in standby or repair, verify the closed disc position and absence of external leaks.",
+        "fuel_and_lubricants_maintenance": "Periodically renew anti-friction grease on the exposed stem operating thread.",
+        "safety_measures": "Using lever extensions on the handwheel and disassembling the stuffing box under pipeline pressure are prohibited.",
+        "troubleshooting": [
+          {
+            "problem": "Seat leakage in closed position",
+            "action": "Take the section out for repair, disassemble the valve, clean and lap the seat and disc per ТДГУ.491.03.00.00.000 ТК."
+          }
+        ]
       }
     },
     "extreme_conditions": {
       "rus": {
         "text": null,
-        "fire_actions": "При возникновении пожара в помещении немедленно отключить электропитание реле давления, локализовать и перекрыть подачу рабочей среды в пневмолинию. Приступить к тушению пожара первичными средствами пожаротушения.",
-        "system_failures": "При разрыве мембраны или утечке измеряемой среды перекрыть отсечной вентиль перед реле, сбросить давление, отключить электропитание и произвести замену прибора.",
-        "emergency_conditions": "При возникновении аварийной ситуации на технологической установке следовать общим инструкциям по ликвидации аварии на АЭС, при необходимости экстренно перекрыть пневмолинию и обесточить прибор.",
-        "evacuation": "При объявлении эвакуации персонал должен немедленно покинуть помещение в соответствии со схемами эвакуации, при возможности предварительно отключив ответственное оборудование."
+        "fire_actions": "При пожаре в помещении РДЭС перекрыть подачу топлива и масла согласно аварийной инструкции и приступить к тушению штатными средствами.",
+        "system_failures": "При обнаружении свища или разрушения уплотнения перекрыть вышестоящую отсечную арматуру, сбросить давление и вывести участок в ремонт.",
+        "emergency_conditions": "После сейсмического воздействия (ПЗ/МРЗ) провести внеочередной осмотр корпуса, сварных швов и проверку работоспособности клапана.",
+        "evacuation": "При объявлении эвакуации немедленно покинуть помещение по утверждённой схеме эвакуации АЭС «Аккую»."
       },
       "eng": {
         "text": null,
-        "fire_actions": "In case of fire in the room, immediately turn off the electrical power of the pressure switch, localize and shut off the supply of working medium to the pneumatic line. Start extinguishing the fire with primary fire extinguishing agents.",
-        "system_failures": "In case of diaphragm rupture or leakage of the measured medium, close the shut-off valve before the switch, release the pressure, turn off the electrical power, and replace the device.",
-        "emergency_conditions": "In case of an emergency at the technological unit, follow general instructions for accident mitigation at the NPP, shut off the pneumatic line and de-energize the device if necessary.",
-        "evacuation": "When evacuation is announced, personnel must immediately leave the room in accordance with the evacuation schemes, if possible, having previously turned off responsible equipment."
+        "fire_actions": "In case of fire in the EDG building, shut off fuel and oil supply per emergency procedures and extinguish using standard fire-fighting equipment.",
+        "system_failures": "If a pinhole or seal failure is detected, close upstream isolation valves, depressurize, and take the section out for repair.",
+        "emergency_conditions": "After a seismic event (OBE/SSE), perform an unscheduled inspection of the body, welds, and valve operability.",
+        "evacuation": "Upon evacuation announcement, leave the premises immediately following the approved Akkuyu NPP evacuation routes."
       }
     },
     "modified_product_features": null
@@ -379,46 +364,52 @@
       "general_instructions": {
         "rus": {
           "text": null,
-          "system_characteristics": "Техническое обслуживание реле давления состоит в периодическом внешнем осмотре, проверке герметичности пневматического присоединения и проверке работоспособности (контроль точки срабатывания). Периодичность проведения осмотров — не реже одного раза в 6 месяцев.",
-          "personnel_requirements": "К работам по техническому обслуживанию допускается квалифицированный персонал с группой по электробезопасности не ниже III, прошедший инструктаж по охране труда и изучивший данное РЭ.",
-          "item_requirements": "Направляемое на техническое обслуживание изделие должно быть очищено от внешних загрязнений. Давление в пневмосистеме должно быть сброшено до атмосферного, электропитание отключено.",
-          "fuel_and_lubricants_list": null
+          "system_characteristics": "Техническое обслуживание (ТО) клапанов проводится 1 раз в 12 месяцев без вырезки корпуса из трубопровода в соответствии с регламентом ТДГУ.491.03.00.00.000 РГ.",
+          "personnel_requirements": "К ТО допускается ремонтный персонал не ниже 3-го разряда, прошедший инструктаж по охране труда.",
+          "item_requirements": "Перед проведением ТО очистить наружную поверхность клапана от пыли и следов масла.",
+          "fuel_and_lubricants_list": [
+            "Смазка высокотемпературная антифрикционная (по КД)",
+            "Уайт-спирит (нефрас-С4-155/200) ГОСТ 3134-78"
+          ]
         },
         "eng": {
           "text": null,
-          "system_characteristics": "Maintenance of the pressure switch consists of periodic external inspection, checking the tightness of the pneumatic connection, and checking the operability (control of the switching point). The frequency of inspections is at least once every 6 months.",
-          "personnel_requirements": "Qualified personnel with an electrical safety group of at least III, who have been trained in occupational safety and have studied this OM, are allowed to perform maintenance work.",
-          "item_requirements": "The product sent for maintenance must be cleaned of external dirt. The pressure in the pneumatic system must be released to atmospheric, the power supply turned off.",
-          "fuel_and_lubricants_list": null
+          "system_characteristics": "Valve maintenance (MT) is performed once every 12 months without cutting the body out of the pipeline in accordance with ТДГУ.491.03.00.00.000 РГ.",
+          "personnel_requirements": "Maintenance personnel of at least 3rd grade who have completed safety briefing are allowed to perform MT.",
+          "item_requirements": "Before performing maintenance, clean external valve surfaces from dust and oil residues.",
+          "fuel_and_lubricants_list": [
+            "High-temperature anti-friction grease (per KD)",
+            "White spirit (nefras-S4-155/200) ГОСТ 3134-78"
+          ]
         }
       },
       "safety_measures": {
-        "rus": "Работы по техническому обслуживанию разрешается проводить только на полностью обесточенном оборудовании при отсутствии давления в системе. Не допускается применение искрообразующего инструмента во взрывоопасных зонах.",
-        "eng": "Maintenance work is permitted only on completely de-energized equipment in the absence of pressure in the system. The use of spark-producing tools in hazardous areas is not allowed."
+        "rus": "Работы с вскрытием сальника или разъёма выполнять только при отсутствии давления, дренированном контуре и температуре корпуса не выше 40 °С.",
+        "eng": "Operations involving opening the stuffing box or bonnet joint shall only be performed at zero pressure, drained loop, and body temperature not exceeding 40 °C."
       },
       "maintenance_procedure": {
         "rus": {
           "text": null,
           "procedure_table": [
             {
-              "item_and_work": "Внешний осмотр корпуса, разъема, проверка надежности крепления",
-              "maintenance_type": "При каждом осмотре (ТО-1)",
-              "note": "Очистить от пыли и грязи мягкой ветошью"
+              "item_and_work": "Наружный осмотр корпуса, крышки, сварных швов и маркировки",
+              "maintenance_type": "ТО (1 раз в 12 мес.)",
+              "note": "Без разборки"
             },
             {
-              "item_and_work": "Проверка герметичности пневматического соединения штуцера",
-              "maintenance_type": "ТО-1",
-              "note": "Визуально и методом обмыливания при рабочем давлении"
+              "item_and_work": "Контроль герметичности сальникового уплотнения и разъёма корпус–крышка",
+              "maintenance_type": "ТО (1 раз в 12 мес.)",
+              "note": "Визуально / обмыливанием"
             },
             {
-              "item_and_work": "Проверка электрического сопротивления изоляции контактов",
-              "maintenance_type": "При поверке или ТО-2",
-              "note": "С помощью мегаомметра 500 В, не менее 20 МОм"
+              "item_and_work": "Очистка и смазка ходовой резьбы шпинделя",
+              "maintenance_type": "ТО (1 раз в 12 мес.)",
+              "note": "Высокотемпературная смазка"
             },
             {
-              "item_and_work": "Проверка работоспособности и контроль точки срабатывания контактов",
-              "maintenance_type": "При поверке или ТО-2",
-              "note": "Сравнить с показаниями контрольного манометра"
+              "item_and_work": "Проверка плавности хода маховика на полный ход",
+              "maintenance_type": "ТО (1 раз в 12 мес.)",
+              "note": "При выводе линии в резерв"
             }
           ]
         },
@@ -426,24 +417,24 @@
           "text": null,
           "procedure_table": [
             {
-              "item_and_work": "External inspection of the housing, connector, check of mounting reliability",
-              "maintenance_type": "At each inspection (TO-1)",
-              "note": "Clean from dust and dirt with a soft cloth"
+              "item_and_work": "External inspection of body, bonnet, welds, and marking",
+              "maintenance_type": "MT (every 12 months)",
+              "note": "Without disassembly"
             },
             {
-              "item_and_work": "Check of tightness of the pneumatic connection of the fitting",
-              "maintenance_type": "TO-1",
-              "note": "Visually and by soaping method at operating pressure"
+              "item_and_work": "Tightness check of stuffing box and body-to-bonnet joint",
+              "maintenance_type": "MT (every 12 months)",
+              "note": "Visual / bubble test"
             },
             {
-              "item_and_work": "Check of electrical insulation resistance of contacts",
-              "maintenance_type": "During calibration or TO-2",
-              "note": "Using a 500 V megohmmeter, min. 20 MOhm"
+              "item_and_work": "Cleaning and lubrication of stem operating thread",
+              "maintenance_type": "MT (every 12 months)",
+              "note": "High-temperature grease"
             },
             {
-              "item_and_work": "Operability check and switching point control of contacts",
-              "maintenance_type": "During calibration or TO-2",
-              "note": "Compare with the readings of the checking manometer"
+              "item_and_work": "Check of smooth handwheel travel over full stroke",
+              "maintenance_type": "MT (every 12 months)",
+              "note": "With line in standby"
             }
           ]
         }
@@ -453,46 +444,46 @@
           "text": null,
           "check_table": [
             {
-              "work_name": "Проверка сопротивления изоляции",
-              "executor": "Слесарь-КИПиА",
-              "tools": "Мегаомметр на 500 В",
-              "control_values": "Не менее 20 МОм в нормальных условиях"
+              "work_name": "Проверка хода затвора",
+              "executor": "Слесарь РТО 4 р.",
+              "tools": "Визуально / вручную",
+              "control_values": "Плавный ход без рывков и заеданий"
             },
             {
-              "work_name": "Проверка погрешности срабатывания",
-              "executor": "Слесарь-КИПиА",
-              "tools": "Контрольный манометр, мультиметр",
-              "control_values": "Погрешность срабатывания не должна превышать ±2% от верхнего предела"
+              "work_name": "Проверка герметичности сальника",
+              "executor": "Слесарь РТО 4 р.",
+              "tools": "Мыльный раствор / течеискатель",
+              "control_values": "Отсутствие протечек и пузырей"
             }
           ],
-          "defectation_procedure": "При выявлении трещин в корпусе, повреждения мембраны, выгорания контактов или неустранимого дрейфа точки срабатывания прибор бракуется и подлежит замене."
+          "defectation_procedure": "При обнаружении трещин на корпусе или неисправимого износа уплотнительных поверхностей клапан выводят в средний или капитальный ремонт по ТДГУ.491.03.00.00.000 ТК."
         },
         "eng": {
           "text": null,
           "check_table": [
             {
-              "work_name": "Insulation resistance check",
-              "executor": "Locksmith",
-              "tools": "Megohmmeter for 500 V",
-              "control_values": "Not less than 20 MOhm under normal conditions"
+              "work_name": "Valve stroke check",
+              "executor": "Maintenance fitter 4g",
+              "tools": "Visual / manual",
+              "control_values": "Smooth travel without jerks or binding"
             },
             {
-              "work_name": "Switching point error check",
-              "executor": "Locksmith",
-              "tools": "Checking manometer, multimeter",
-              "control_values": "Switching error must not exceed ±2% of the upper limit"
+              "work_name": "Stuffing box tightness check",
+              "executor": "Maintenance fitter 4g",
+              "tools": "Soap solution / leak detector",
+              "control_values": "No leakage or bubbles"
             }
           ],
-          "defectation_procedure": "If cracks in the housing, diaphragm damage, contact burnout, or unrecoverable switching point drift are detected, the device is rejected and must be replaced."
+          "defectation_procedure": "If cracks on the body or unrepairable wear of sealing surfaces are found, take the valve out for medium or major repair per ТДГУ.491.03.00.00.000 ТК."
         }
       },
       "technical_inspection": {
-        "rus": "Периодическая поверка (освидетельствование) прибора как средства контроля (если применимо по регламенту АЭС) проводится в соответствии с требованиями и графиком, утвержденным на АЭС, но не реже одного раза в 2 года.",
-        "eng": "Periodic calibration (inspection) of the device as a control tool is carried out in accordance with the requirements and schedule approved at the NPP, but at least once every 2 years."
+        "rus": "Эксплуатационный контроль металла и сварных соединений выполняется в сроки и объёме, установленные программой контроля АЭС «Аккую» и ПНАЭ Г-7-010-89.",
+        "eng": "In-service inspection of base metal and welded joints is performed at intervals and scope established by the Akkuyu NPP inspection program and ПНАЭ Г-7-010-89."
       },
       "preservation": {
-        "rus": "В случае длительного вывода из эксплуатации произвести очистку прибора, высушить пневматический канал, закрыть штуцер защитной пластиковой заглушкой. Упаковать прибор в оригинальную картонную коробку с добавлением влагопоглотителя (силикагеля).",
-        "eng": "In case of long-term decommissioning, clean the device, dry the pneumatic channel, close the fitting with a protective plastic plug. Pack the device in its original cardboard box with a desiccant (silica gel) added."
+        "rus": "При длительном простое контура очистить наружные поверхности, смазать ходовую резьбу шпинделя и при необходимости законсервировать неокрашенные углеродистые поверхности маслом К-17 по ГОСТ 9.014.",
+        "eng": "During prolonged loop outage, clean external surfaces, lubricate the stem thread, and preserve unpainted carbon steel surfaces with K-17 oil per ГОСТ 9.014 if necessary."
       }
     },
     "parts": null
@@ -502,24 +493,24 @@
       "general_instructions": {
         "rus": {
           "text": null,
-          "repair_requirements": "Реле давления является неремонтируемым в условиях эксплуатации изделием. При возникновении серьезных неисправностей (отказ микропереключателя, разрыв мембраны, поломка корпуса) прибор подлежит замене на новый из фонда ЗИП.",
-          "methods": "Метод ремонта заключается в замене неисправного прибора на заведомо исправный из состава ЗИП, с последующим проведением пусконаладочных работ и проверки работоспособности.",
-          "personnel_qualifications": "К замене прибора допускаются специалисты КИПиА, прошедшие обучение работе с приборами Festo, имеющие соответствующий допуск по электробезопасности и охране труда.",
-          "diagnostic_capabilities": "Специфическая встроенная система самодиагностики отсутствует. Диагностика неисправности осуществляется внешним визуальным осмотром и проверкой коммутации контактов мультиметром.",
-          "specialized_repair_parts": "Сложный ремонт внутренних частей (замена мембраны или микровыключателя) в условиях эксплуатации запрещен и может быть выполнен только на предприятии-изготовителе."
+          "repair_requirements": "Текущий, средний и капитальный ремонт клапанов выполняют по техническим условиям на ремонт ТДГУ.491.03.00.00.000 ТК и комплекту технологической документации ТДГУ.491.03.00.00.000 КТТД.",
+          "methods": "Основной объём текущего ремонта включает замену колец сальниковой набивки, подтяжку крепежа и притирку уплотнительных поверхностей затвора без вырезки корпуса.",
+          "personnel_qualifications": "К ремонту допускаются слесари РТО не ниже 4-го разряда и аттестованные специалисты ВИК/ПВК.",
+          "diagnostic_capabilities": "Диагностирование осуществляется методами ВИК, ПВК и контролем герметичности затвора по ГОСТ 9544-2015.",
+          "specialized_repair_parts": "Восстановительная наплавка корпуса и механическая обработка вваренного седла выполняются только в условиях РТЦ."
         },
         "eng": {
           "text": null,
-          "repair_requirements": "The pressure switch is a non-repairable product under operating conditions. In case of serious malfunctions (microswitch failure, diaphragm rupture, housing breakage), the device is replaced with a new one from the spare parts kit.",
-          "methods": "The repair method consists of replacing the faulty device with a known good one from the spare parts kit, followed by commissioning and operability checks.",
-          "personnel_qualifications": "Locksmiths who have been trained in working with Festo devices, and have appropriate authorization in electrical safety and occupational health are allowed to replace the device.",
-          "diagnostic_capabilities": "Specific built-in self-diagnostic system is absent. Diagnostics of malfunction are carried out by external visual inspection and checking of contact switching by multimeter.",
-          "specialized_repair_parts": "Complex repair of internal parts (replacement of diaphragm or microswitch) under operating conditions is prohibited and can be performed only at the manufacturer's plant."
+          "repair_requirements": "Minor, medium, and overhaul repairs of valves are performed per repair specifications ТДГУ.491.03.00.00.000 ТК and technological documentation set ТДГУ.491.03.00.00.000 КТТД.",
+          "methods": "The main scope of minor repair includes replacing stuffing box packing rings, tightening fasteners, and lapping seat/disc sealing surfaces without cutting out the body.",
+          "personnel_qualifications": "Maintenance fitters of at least 4th grade and certified VT/PT inspectors are allowed to perform repairs.",
+          "diagnostic_capabilities": "Diagnostics are performed using VT, PT, and seat tightness testing per ГОСТ 9544-2015.",
+          "specialized_repair_parts": "Body weld overlay restoration and machining of the welded seat shall only be performed in the repair shop (RTC)."
         }
       },
       "safety_measures": {
-        "rus": "Все работы по замене и текущему ремонту (настройке) проводить только на полностью обесточенном оборудовании и при полном отсутствии избыточного давления в трубопроводе.",
-        "eng": "All work on replacement and current repair (adjustment) should be carried out only on fully de-energized equipment and in the complete absence of overpressure in the pipeline."
+        "rus": "Ремонт проводить по наряду-допуску на отключённом, сдренированном и охлаждённом участке трубопровода.",
+        "eng": "Perform repair under a work permit on an isolated, drained, and cooled pipeline section."
       }
     },
     "parts": null
@@ -527,45 +518,59 @@
   "storage": {
     "rus": {
       "text": null,
-      "placement_and_removal_rules": "Реле давления должно храниться в оригинальной упаковке изготовителя. Постановка на хранение осуществляется после проверки комплектности и внешнего вида прибора. Снятие с хранения производится непосредственно перед монтажом.",
-      "storage_conditions": "Хранить в сухих отапливаемых складских помещениях при температуре от плюс 5 до плюс 40 °С и относительной влажности воздуха не более 80% (при температуре плюс 25 °С). В помещении должны отсутствовать агрессивные пары и газы, вызывающие коррозию.",
+      "storage_conditions": "Хранить клапаны в упаковке изготовителя в закрытых сухих помещениях по условиям хранения 2 (С) ГОСТ 15150-69 при температуре от минус 40 до плюс 50 °С и относительной влажности не более 80 %.",
+      "max_storage_periods": "Срок хранения в заводской консервации без переконсервации — 12 месяцев.",
+      "placement_and_removal_rules": "Перед постановкой на хранение проверить целостность заглушек и упаковки. При снятии с хранения выполнить внешний осмотр и расконсервацию.",
+      "storage_works": null,
       "disposal_methods": null,
-      "max_storage_periods": "Максимальный срок хранения в оригинальной упаковке без переконсервации составляет 3 года.",
-      "limited_shelf_life_parts": null
+      "limited_shelf_life_parts": [
+        {
+          "part_name": "Комплект сальниковой набивки ТРГ",
+          "shelf_life": "5 лет",
+          "note": "Хранить в герметичной упаковке"
+        }
+      ]
     },
     "eng": {
       "text": null,
-      "placement_and_removal_rules": "The pressure switch must be stored in the original manufacturer's packaging. Placement for storage is carried out after checking the completeness and appearance of the device. Removal from storage is performed immediately before installation.",
-      "storage_conditions": "Store in dry heated warehouse premises at temperature from plus 5 to plus 40 °C and relative air humidity of no more than 80% (at temperature of plus 25 °C). Aggressive vapors and gases causing corrosion must be absent in the room.",
+      "storage_conditions": "Store valves in manufacturer packaging in closed dry premises under storage conditions 2 (S) per ГОСТ 15150-69 at temperatures from minus 40 to plus 50 °C and relative humidity not exceeding 80%.",
+      "max_storage_periods": "Storage period under factory preservation without represervation is 12 months.",
+      "placement_and_removal_rules": "Before placing into storage, check integrity of plugs and packaging. Upon removal from storage, perform external inspection and depreservation.",
+      "storage_works": null,
       "disposal_methods": null,
-      "max_storage_periods": "The maximum storage life in the original packaging without re-preservation is 3 years.",
-      "limited_shelf_life_parts": null
+      "limited_shelf_life_parts": [
+        {
+          "part_name": "Expanded graphite stuffing box packing set",
+          "shelf_life": "5 years",
+          "note": "Store in sealed packaging"
+        }
+      ]
     }
   },
   "transportation": {
     "rus": {
       "text": null,
-      "requirements_and_conditions": "Транспортирование реле давления допускается всеми видами крытого транспорта в оригинальной таре изготовителя при условии защиты от прямого воздействия атмосферных осадков и механических ударов. Условия транспортирования в части воздействия климатических факторов — по группе 5 (ОЖ4) по ГОСТ 15150.",
-      "preparation": "Перед транспортированием прибор упаковывают в индивидуальную картонную коробку, штуцер закрывают пластиковой заглушкой. Коробки укладывают в транспортную тару (ящики) с уплотнительным материалом.",
-      "fastening_methods": "Транспортная тара с упакованными приборами должна быть надежно закреплена в кузове транспортного средства с помощью ремней или упоров для предотвращения смещения во время движения.",
-      "loading_unloading": "При погрузочно-разгрузочных работах необходимо строго соблюдать манипуляционные знаки на упаковке («Беречь от влаги», «Верх», «Осторожно! Хрупкое»). Избегать резких ударов и падений.",
+      "requirements_and_conditions": "Транспортирование клапанов допускается любым видом крытого транспорта по условиям 5 (ОЖ4) ГОСТ 15150-69 с защитой от осадков и ударов.",
+      "preparation": "Установить затвор в закрытое положение, закрыть патрубки заглушками, обернуть клапан полиэтиленовой плёнкой и закрепить в деревянном ящике.",
+      "fastening_methods": "Ящики надёжно закрепить в транспортном средстве от смещения и опрокидывания.",
+      "loading_unloading": "Соблюдать манипуляционные знаки по ГОСТ 14192. Запрещается строповка за маховик и шпиндель.",
       "transport_characteristics": {
-        "mass": "0,194 кг (без упаковки)",
-        "dimensions": "78 х 30 x 40 мм (без Winkeldose)",
-        "center_of_gravity": "близок к геометрическому центру прибора"
+        "mass": "от 3,21 до 99,8 кг (без тары, в зависимости от DN)",
+        "dimensions": "согласно сборочным чертежам соответствующего типоразмера",
+        "center_of_gravity": "расположен в центральной части корпуса клапана"
       },
       "towing_and_evacuation": null
     },
     "eng": {
       "text": null,
-      "requirements_and_conditions": "Transportation of the pressure switch is allowed by all types of covered transport in the original manufacturer's packaging, provided that protection against direct exposure to atmospheric precipitation and mechanical shocks is ensured. Transportation conditions regarding the impact of climatic factors correspond to Group 5 (OZ4) of GOST 15150.",
-      "preparation": "Before transportation, the device is packed in an individual cardboard box, the fitting is closed with a plastic plug. The boxes are placed in shipping containers (crates) with sealing material.",
-      "fastening_methods": "The shipping containers with packed devices must be securely fastened in the vehicle body using straps or stops to prevent displacement during movement.",
-      "loading_unloading": "During loading and unloading operations, handling marks on the packaging ('Keep dry', 'This way up', 'Handle with care') must be strictly observed. Avoid sharp blows and falls.",
+      "requirements_and_conditions": "Transportation of valves is permitted by any covered transport under conditions 5 (OZh4) per ГОСТ 15150-69 with protection against precipitation and impacts.",
+      "preparation": "Set the disc to the closed position, fit plugs on ends, wrap the valve in polyethylene film, and secure it in a wooden crate.",
+      "fastening_methods": "Secure crates reliably in the transport vehicle against shifting and tipping.",
+      "loading_unloading": "Observe handling signs per ГОСТ 14192. Slinging by the handwheel or stem is prohibited.",
       "transport_characteristics": {
-        "mass": "0.194 kg (without packaging)",
-        "dimensions": "78 x 30 x 40 mm (without Winkeldose)",
-        "center_of_gravity": "close to the geometric center of the device"
+        "mass": "3.21 to 99.8 kg (net, depending on DN)",
+        "dimensions": "per assembly drawings of the respective valve size",
+        "center_of_gravity": "located in the central area of the valve body"
       },
       "towing_and_evacuation": null
     },
@@ -577,72 +582,47 @@
   "disposal": {
     "rus": {
       "text": null,
-      "safety_measures": "Специальные меры безопасности при утилизации не требуются, так как изделие не содержит токсичных, радиоактивных или экологически опасных веществ. Перед утилизацией убедиться, что прибор полностью демонтирован и очищен от технологических сред.",
-      "preparation_and_dispatch": "Прибор разбирают, сортируют металлические и пластиковые детали. Сортированные отходы передают в специализированные пункты приема вторичного сырья.",
+      "safety_measures": "Клапаны не содержат токсичных и радиоактивных веществ. Перед утилизацией демонтировать клапан, очистить от остатков рабочих сред (масла, топлива, антифриза).",
+      "preparation_and_dispatch": "Разобрать клапан, отделить неметаллические уплотнения от металлических деталей и направить металл на переплавку в специализированные пункты приёма лома.",
       "calculated_disposed_parts": [
         {
-          "part_name": "Корпус прибора",
-          "material": "Алюминиевый сплав",
-          "weight_kg": "0.15",
-          "recycling_type": "Переплавка лома цветных металлов"
+          "part_name": "Корпус, крышка, крепёж",
+          "material": "Сталь ASTM A105N / WCB / F316 / CF8",
+          "weight_kg": "По СБ (до 98 % массы)",
+          "recycling_type": "Переплавка лома чёрных/легированных сталей"
         },
         {
-          "part_name": "Внутренние крепежные и пружинные элементы",
-          "material": "Сталь",
-          "weight_kg": "0.03",
-          "recycling_type": "Переплавка лома черных металлов"
-        },
-        {
-          "part_name": "Контакты, штекерный разъем",
-          "material": "Медный сплав, серебряное покрытие",
-          "weight_kg": "0.01",
-          "recycling_type": "Извлечение благородных и цветных металлов"
-        },
-        {
-          "part_name": "Заглушки, уплотнения, изолятор",
-          "material": "Пластик, резина",
-          "weight_kg": "0.004",
-          "recycling_type": "Захоронение твердых бытовых отходов или термодеструкция"
+          "part_name": "Набивка сальниковая, прокладки",
+          "material": "Терморасширенный графит / сталь",
+          "weight_kg": "Менее 2 % массы",
+          "recycling_type": "Утилизация промышленных отходов"
         }
       ],
       "operational_disposed_parts": null,
-      "disposal_indicators": "Доля перерабатываемых материалов (металлы) составляет не менее 95% от общей массы прибора.",
+      "disposal_indicators": "Доля утилизируемых металлических материалов составляет не менее 98 % массы изделия.",
       "hazardous_disposal_methods": null
     },
     "eng": {
       "text": null,
-      "safety_measures": "Special safety measures during disposal are not required, since the product does not contain toxic, radioactive, or environmentally hazardous substances. Before disposal, make sure that the device is completely dismantled and cleaned of process media.",
-      "preparation_and_dispatch": "The device is dismantled, metal and plastic parts are sorted. Sorted waste is transferred to specialized reception centers for secondary raw materials.",
+      "safety_measures": "Valves contain no toxic or radioactive substances. Before disposal, dismantle the valve and clean off working medium residues (oil, fuel, antifreeze).",
+      "preparation_and_dispatch": "Disassemble the valve, separate non-metallic seals from metallic parts, and send metal to specialized scrap recycling facilities.",
       "calculated_disposed_parts": [
         {
-          "part_name": "Device housing",
-          "material": "Aluminium alloy",
-          "weight_kg": "0.15",
-          "recycling_type": "Smelting of non-ferrous metal scrap"
+          "part_name": "Body, bonnet, fasteners",
+          "material": "Steel ASTM A105N / WCB / F316 / CF8",
+          "weight_kg": "Per drawing (up to 98% of mass)",
+          "recycling_type": "Smelting of ferrous/alloy steel scrap"
         },
         {
-          "part_name": "Internal fastening and spring elements",
-          "material": "Steel",
-          "weight_kg": "0.03",
-          "recycling_type": "Smelting of ferrous metal scrap"
-        },
-        {
-          "part_name": "Contacts, plug connector",
-          "material": "Copper alloy, silver plated",
-          "weight_kg": "0.01",
-          "recycling_type": "Extraction of noble and non-ferrous metals"
-        },
-        {
-          "part_name": "Plugs, seals, insulator",
-          "material": "Plastic, rubber",
-          "weight_kg": "0.004",
-          "recycling_type": "Landfilling of solid municipal waste or thermal destruction"
+          "part_name": "Stuffing box packing, gaskets",
+          "material": "Expanded graphite / steel",
+          "weight_kg": "Less than 2% of mass",
+          "recycling_type": "Industrial waste disposal"
         }
       ],
       "operational_disposed_parts": null,
-      "disposal_indicators": "The share of recycled materials (metals) is at least 95% of the total mass of the device.",
+      "disposal_indicators": "The share of recyclable metallic materials is at least 98% of product mass.",
       "hazardous_disposal_methods": null
     }
-  },
-  "revision_sheet": true
+  }
 }

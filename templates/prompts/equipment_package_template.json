@@ -1,0 +1,97 @@
+{
+  "schema_version": "1.0",
+  "organizations": [
+    {
+      "full_name_rus": "ООО «Организация-разработчик»",
+      "full_name_eng": "Developer LLC",
+      "short_name_rus": "ООО «Разработчик»",
+      "short_name_eng": "Developer",
+      "org_code": "ORG_CODE",
+      "notes": "Разработчик КД/РД",
+      "is_issuer": true,
+      "is_manufacturer": true,
+      "is_supplier": false,
+      "is_default_issuer": false
+    }
+  ],
+  "systems_patch": [
+    {
+      "parent_code": "X",
+      "code": "00XJV",
+      "name_rus": "Масляная система (00XJV)",
+      "name_eng": "Lube Oil System (00XJV)",
+      "building_rus": "Здание РДЭС (00UBN)",
+      "building_eng": "EDG Building (00UBN)"
+    }
+  ],
+  "equipment": [
+    {
+      "group_code": "ТДГУ.491.03",
+      "kd_designation": "ТДГУ.491.03.10.00.000",
+      "name_rus": "Клапан запорный",
+      "name_eng": "Globe shut-off valve",
+      "brand": "ООО «ТД Групп»",
+      "model": "DN 15, Pp 1 МПа, ASTM A105N",
+      "okpd_code": "28.14.11",
+      "manufacturer_short": "ТД Групп",
+      "supplier_short": "НПК Эллирон",
+      "notes": "Примечания и расхождения между ТЗ и СБ",
+      "default_specs": {
+        "group_code": "ТДГУ.491.03",
+        "aku_drawing": "AKU.1829.00UBN.0.TM.TC0001",
+        "dn_mm": "15",
+        "pp_mpa": "1",
+        "tp_c": "150",
+        "body_material": "ASTM A105N",
+        "mass_kg": "3.21",
+        "connection_type": "сварка",
+        "actuator_type": "маховик"
+      },
+      "instances": [
+        {
+          "kks_code": "00XJV35AA401",
+          "system_code": "00XJV",
+          "list_position": "1",
+          "safety_class": "2O",
+          "seismic_category": "I",
+          "pnae_group": "B",
+          "climate_execution": "Кат. 4 / Атм. II",
+          "extra_params": {
+            "working_medium": "Масло моторное",
+            "tightness_class": "Класс A (ГОСТ 9544)"
+          }
+        }
+      ]
+    }
+  ],
+  "task_plan": {
+    "title": "Комплект РД на группу оборудования",
+    "description": "Описание задачи выпуска комплекта документации",
+    "task_type": "initial_release",
+    "master_title_override": "base",
+    "language_override": "rus-eng",
+    "issuing_org_code": "ORG_CODE",
+    "documents": [
+      {
+        "doc_type": "tk",
+        "designation": "ТДГУ.491.03.00.00.000 ТК",
+        "document_kks": "",
+        "is_group": true,
+        "scope": "by_kd_group",
+        "group_code": "ТДГУ.491.03",
+        "kd_designations": []
+      },
+      {
+        "doc_type": "zik",
+        "designation": "ТДГУ.491.03.10.00.000 ЗИК",
+        "document_kks": "AKU.1829.00UBN.0.TM.PD0004",
+        "is_group": true,
+        "scope": "by_kd_designation",
+        "group_code": "ТДГУ.491.03",
+        "kd_designations": [
+          "ТДГУ.491.03.10.00.000"
+        ]
+      }
+    ]
+  }
+}

@@ -1,7 +1,22 @@
+import threading
+import webbrowser
 import uvicorn
 
+from app.core.config import settings
+
+
+def _open_browser_later(url: str) -> None:
+    webbrowser.open(url)
+
+
 if __name__ == "__main__":
-    print("=== Запуск сервера Callidus ===")
-    print("Откройте в браузере: http://127.0.0.1:8000")
-    # Запускаем приложение из папки app
-    uvicorn.run("app.main:app", host="127.0.0.1", port=8000, reload=True)
+    url = f"http://{settings.HOST}:{settings.PORT}"
+    if settings.OPEN_BROWSER:
+        threading.Timer(1.2, _open_browser_later, args=(url,)).start()
+
+    uvicorn.run(
+        "app.main:app",
+        host=settings.HOST,
+        port=settings.PORT,
+        reload=False,
+    )
