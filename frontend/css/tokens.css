@@ -1,0 +1,144 @@
+/* ==========================================================================
+   Design Tokens — Dark & Light palettes, Typography, Motion
+   ========================================================================== */
+:root {
+  color-scheme: dark;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --dur-fast: 110ms;
+  --dur-mod: 230ms;
+
+  --bg-canvas: #0B0F0E;
+  --bg-well: #121815;
+  --bg-surface: rgba(24, 32, 28, 0.72);
+  --bg-elevated: rgba(31, 41, 36, 0.86);
+  --bg-track: #1F2A24;
+
+  --glass-bg: rgba(18, 27, 23, 0.70);
+  --glass-bg-elevated: rgba(24, 36, 30, 0.86);
+  --glass-bg-subtle: rgba(20, 30, 26, 0.56);
+  --glass-border: rgba(195, 240, 218, 0.22);
+  --glass-tl: rgba(195, 252, 232, 0.34);
+  --glass-br: rgba(255, 160, 120, 0.24);
+  --glass-shadow: 0 14px 36px rgba(0, 0, 0, 0.44), inset 0 1px 0 var(--glass-tl), inset 0 -1px 0 var(--glass-br);
+
+  --border-subtle: rgba(195, 240, 218, 0.13);
+  --border-strong: rgba(195, 240, 218, 0.26);
+
+  --ink-primary: #DAE2DD;
+  --ink-heading: #F6FAF8;
+  --ink-muted: #8FA398;
+
+  --brand-signal: #2FD164;
+  --brand-pine: #1D422A;
+  --brand-ember: #E2481A;
+  --brand-ember-text: #FF9466;
+  --ember-grad: linear-gradient(145deg, #F05421 0%, #A6250B 100%);
+
+  --viz-1: #5DB5F7;
+  --viz-2: #FF7E4A;
+  --viz-3: #2FD164;
+  --viz-4: #F2C94C;
+  --viz-5: #C78AE0;
+
+  --sem-ok-bg: rgba(47, 209, 100, 0.12);
+  --sem-ok-border: #2FD164;
+  --sem-warn-bg: rgba(242, 201, 76, 0.13);
+  --sem-warn-border: #F2C94C;
+  --sem-err-bg: rgba(226, 72, 26, 0.16);
+  --sem-err-border: #E2481A;
+  --sem-info-bg: rgba(93, 181, 247, 0.13);
+  --sem-info-border: #5DB5F7;
+
+  --hud-corner: rgba(47, 209, 100, 0.62);
+  --hud-corner-warm: rgba(255, 126, 74, 0.56);
+  --grid-line: rgba(190, 234, 212, 0.052);
+  --stamp-num: #F6FAF8;
+
+  --glider-bg: rgba(47, 209, 100, 0.22);
+  --glider-border: rgba(47, 209, 100, 0.46);
+  --glider-ink: #F6FAF8;
+
+  --font-display: 'Onest', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+html[data-theme="light"] {
+  color-scheme: light;
+  --bg-canvas: #F5F4F0;
+  --bg-well: #FFFFFF;
+  --bg-surface: rgba(252, 252, 250, 0.76);
+  --bg-elevated: rgba(244, 245, 240, 0.90);
+  --bg-track: #E1E5E0;
+
+  --glass-bg: rgba(255, 254, 250, 0.68);
+  --glass-bg-elevated: rgba(255, 255, 255, 0.88);
+  --glass-bg-subtle: rgba(255, 254, 250, 0.52);
+  --glass-border: rgba(29, 66, 42, 0.16);
+  --glass-tl: rgba(255, 255, 255, 0.96);
+  --glass-br: rgba(180, 188, 182, 0.45);
+  --glass-shadow: 0 10px 28px rgba(20, 23, 21, 0.08), inset 0 1px 0 var(--glass-tl), inset 0 -1px 0 var(--glass-br);
+
+  --border-subtle: rgba(29, 66, 42, 0.12);
+  --border-strong: rgba(29, 66, 42, 0.24);
+
+  --ink-primary: #222825;
+  --ink-heading: #121513;
+  --ink-muted: #5E6A64;
+
+  --brand-signal: #1D422A;
+  --brand-pine: #1D422A;
+  --brand-ember: #D43D16;
+  --brand-ember-text: #C24112;
+  --ember-grad: linear-gradient(145deg, #E64C1D 0%, #A82809 100%);
+
+  --viz-1: #005B9E;
+  --viz-2: #BD3B0C;
+  --viz-3: #1E9278;
+  --viz-4: #C28B00;
+  --viz-5: #B2528E;
+
+  --sem-ok-bg: rgba(29, 66, 42, 0.08);
+  --sem-ok-border: #1D422A;
+  --sem-warn-bg: rgba(194, 139, 0, 0.10);
+  --sem-warn-border: #C28B00;
+  --sem-err-bg: rgba(212, 61, 22, 0.11);
+  --sem-err-border: #D43D16;
+  --sem-info-bg: rgba(0, 91, 158, 0.09);
+  --sem-info-border: #005B9E;
+
+  --hud-corner: rgba(29, 66, 42, 0.45);
+  --hud-corner-warm: rgba(194, 65, 18, 0.45);
+  --grid-line: rgba(20, 23, 21, 0.048);
+  --stamp-num: #141715;
+
+  --glider-bg: #1D422A;
+  --glider-border: #1D422A;
+  --glider-ink: #FFFFFF;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; min-height: 100%; }
+
+body {
+  background: var(--bg-canvas);
+  color: var(--ink-primary);
+  font: 400 14px/1.55 var(--font-sans);
+  padding: 0 clamp(12px, 2vw, 24px) 48px;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color var(--dur-mod) var(--ease-out), color var(--dur-mod) var(--ease-out);
+  overflow-x: hidden;
+}
+
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.tnum { font-variant-numeric: tabular-nums; }
+.muted { color: var(--ink-muted); }
+
+.micro-tag {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}

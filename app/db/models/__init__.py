@@ -16,6 +16,7 @@ from app.db.models.change import (
     RevisionEntry,
     Remark,
     RemarkDocument,
+    BulkPatchLog,
 )
 from app.db.models.job import JobStatus, GenerationJob, GenerationJobItem
 
@@ -43,6 +44,7 @@ __all__ = [
     "RevisionEntry",
     "Remark",
     "RemarkDocument",
+    "BulkPatchLog",
     "JobStatus",
     "GenerationJob",
     "GenerationJobItem",

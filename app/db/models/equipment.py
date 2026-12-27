@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING, Any
 from sqlalchemy import String, Text, Integer, ForeignKey, JSON
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.db.base import Base, TimestampMixin
+from app.db.base import Base, TimestampMixin, SoftDeleteMixin
 
 if TYPE_CHECKING:
     from app.db.models.project import Project, ProjectSystem
@@ -13,7 +13,7 @@ if TYPE_CHECKING:
     from app.db.models.company import Organization
 
 
-class Equipment(Base, TimestampMixin):
+class Equipment(Base, TimestampMixin, SoftDeleteMixin):
     """Глобальный справочник изделий (не привязан к конкретному проекту)."""
     __tablename__ = "equipment"
 
@@ -36,8 +36,6 @@ class Equipment(Base, TimestampMixin):
     )
     image_path: Mapped[str | None] = mapped_column(String(500), nullable=True)
     notes: Mapped[str] = mapped_column(Text, default="")
-
-    # Типовые ТТХ / референсные данные для подстановки в промпты и шаблоны
     default_specs: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict, nullable=False)
 
     project_usages: Mapped[list["ProjectEquipment"]] = relationship(
@@ -51,8 +49,8 @@ class Equipment(Base, TimestampMixin):
     )
 
 
-class ProjectEquipment(Base, TimestampMixin):
-    """Конкретная позиция изделия внутри проекта (M:N с проектными атрибутами)."""
+class ProjectEquipment(Base, TimestampMixin, SoftDeleteMixin):
+    """Конкретная позиция изделия внутри проекта (на корневом уровне или в системе/подсистеме)."""
     __tablename__ = "project_equipment"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
@@ -67,10 +65,10 @@ class ProjectEquipment(Base, TimestampMixin):
     )
 
     kks_code: Mapped[str] = mapped_column(String(128), index=True, default="")
-    list_position: Mapped[str] = mapped_column(String(64), default="")  # Позиция в перечне заказчика
-    safety_class: Mapped[str] = mapped_column(String(32), default="")   # Класс безопасности по НП-001
+    list_position: Mapped[str] = mapped_column(String(64), default="")
+    safety_class: Mapped[str] = mapped_column(String(32), default="")
     seismic_category: Mapped[str] = mapped_column(String(32), default="")
-    pnae_group: Mapped[str] = mapped_column(String(32), default="")     # Группа по ПНАЭ Г-7-010-89 (A/B/C)
+    pnae_group: Mapped[str] = mapped_column(String(32), default="")
     climate_execution: Mapped[str] = mapped_column(String(128), default="")
     extra_params: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict, nullable=False)
 

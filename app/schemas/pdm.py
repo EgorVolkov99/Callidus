@@ -97,8 +97,8 @@ class ProjectCreate(BaseModel):
     code: str = Field(..., min_length=1, max_length=64)
     name: str = Field(..., min_length=1, max_length=255)
     description: str = ""
-    master_title: str = "nikimt"
-    language: str = "rus-eng"
+    master_title: str | None = None
+    language: str | None = None
     render_backend: str = "word"
     plant_name_rus: str = ""
     plant_name_eng: str = ""
@@ -125,8 +125,8 @@ class ProjectOut(ORMModel):
     code: str
     name: str
     description: str
-    master_title: str
-    language: str
+    master_title: str | None = None
+    language: str | None = None
     render_backend: str
     plant_name_rus: str
     plant_name_eng: str
@@ -177,7 +177,7 @@ class EquipmentCreate(BaseModel):
     kd_designation: str = ""
     notes: str = ""
     default_specs: dict[str, Any] = Field(default_factory=dict)
-    manufacturer_id: int | None = None,
+    manufacturer_id: int | None = None
     supplier_id: int | None = None
 
 
@@ -190,7 +190,7 @@ class EquipmentUpdate(BaseModel):
     kd_designation: str | None = None
     notes: str | None = None
     default_specs: dict[str, Any] | None = None
-    manufacturer_id: int | None = None,
+    manufacturer_id: int | None = None
     supplier_id: int | None = None
 
 
@@ -259,6 +259,9 @@ class TaskCreate(BaseModel):
     description: str = ""
     task_type: str = "initial_release"  # initial_release | remark_fix | revision
     due_date: date | None = None
+    master_title_override: str | None = None
+    language_override: str | None = None
+    issuing_org_override_id: int | None = None
     project_equipment_ids: list[int] = Field(default_factory=list)
 
 
@@ -268,6 +271,9 @@ class TaskUpdate(BaseModel):
     task_type: str | None = None
     status: str | None = None
     due_date: date | None = None
+    master_title_override: str | None = None
+    language_override: str | None = None
+    issuing_org_override_id: int | None = None
 
 
 class TaskOut(ORMModel):
@@ -278,6 +284,9 @@ class TaskOut(ORMModel):
     task_type: str
     status: str
     due_date: date | None
+    master_title_override: str | None = None
+    language_override: str | None = None
+    issuing_org_override_id: int | None = None
     created_at: datetime
     updated_at: datetime
 
@@ -337,13 +346,18 @@ class DocumentUpdate(BaseModel):
     master_title_override: str | None = None
     language_override: str | None = None
     issuing_org_override_id: int | None = None
+    system_display_override_rus: str | None = None
+    system_display_override_eng: str | None = None
     is_group: bool | None = None
     project_equipment_ids: list[int] | None = None
+    signing_dates: dict[str, str] | None = None
+    version_id: int | None = None
 
 
 class DocumentVersionContentUpdate(BaseModel):
     user_content_json: dict[str, Any]
     status: str | None = None
+    signing_dates: dict[str, str] | None = None
 
 
 class DocumentLinkCreate(BaseModel):
@@ -357,13 +371,16 @@ class DocumentVersionOut(ORMModel):
     version_num: int
     revision_num: int
     status: str
+    rendered_context_hash: str = ""
     template_bundle_hash: str
     docx_path: str | None
     pdf_path: str | None
     docx_sha256: str
     pdf_sha256: str
     page_count: int | None
+    signing_dates: dict[str, str] = Field(default_factory=dict)
     linter_passed: bool
+    deleted_at: datetime | None = None
     created_at: datetime
     updated_at: datetime
 
@@ -372,6 +389,7 @@ class DocumentVersionOut(ORMModel):
 class ProjectEquipmentBatchCreate(BaseModel):
     equipment_id: int
     system_id: int | None = None
+    auto_match_system: bool = True
     kks_raw: str = ""
     safety_class: str = ""
     seismic_category: str = ""
@@ -388,3 +406,19 @@ class FanoutPassportsIn(BaseModel):
     issuing_org_override_id: int | None = None
     base_content_json: dict[str, Any] = Field(default_factory=dict)
     overwrite_existing: bool = False
+
+
+# --- Универсальная корзина и массовое удаление ---
+
+class BulkDeleteIn(BaseModel):
+    ids: list[int] = Field(..., min_length=1)
+    cascade: bool = False
+
+
+class TrashImpactIn(BaseModel):
+    entity_type: str
+    ids: list[int] = Field(default_factory=list)
+
+
+class TrashRestoreIn(BaseModel):
+    restore_batch: bool = False

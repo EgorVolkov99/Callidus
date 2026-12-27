@@ -12,22 +12,26 @@ from app.core.logger import logger
 from app.core.database import SessionLocal
 from app.api.routers.trash import purge_expired_trash
 from app.api.dependencies import get_worker
+from app.services.job_service import cleanup_jobs_on_lifecycle
 from app.api.routers import (
     settings as settings_router,
     projects as projects_router,
     equipment as equipment_router,
     tasks as tasks_router,
     docs as docs_router,
+    jobs as jobs_router,
+    search as search_router,
     quality as quality_router,
+    directories as directories_router,
+    trash as trash_router,
 )
-from app.api.routers import directories as directories_router, trash as trash_router
 
 
 class PollingAccessFilter(logging.Filter):
     """Скрывает из консоли частые GET-запросы поллинга очереди и дашборда."""
     def filter(self, record: logging.LogRecord) -> bool:
         msg = record.getMessage()
-        return "/api/jobs/" not in msg and "/api/docs/status/" not in msg
+        return "/api/jobs" not in msg and "/api/docs/status/" not in msg
 
 
 logging.getLogger("uvicorn.access").addFilter(PollingAccessFilter())
@@ -35,9 +39,11 @@ logging.getLogger("uvicorn.access").addFilter(PollingAccessFilter())
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    settings.ensure_directories()
     with SessionLocal() as db:
         purge_expired_trash(db)
-    settings.ensure_directories()
+        cleanup_jobs_on_lifecycle(db, phase="startup")
+
     worker = get_worker()
     worker.start()
     logger.info(f"=== {settings.APP_NAME} v{settings.APP_VERSION} запущен ===")
@@ -45,6 +51,8 @@ async def lifespan(app: FastAPI):
         yield
     finally:
         worker.stop()
+        with SessionLocal() as db:
+            cleanup_jobs_on_lifecycle(db, phase="shutdown")
         logger.info(f"=== {settings.APP_NAME} остановлен ===")
 
 
@@ -67,7 +75,9 @@ app.include_router(settings_router.router, prefix="/api", tags=["Dashboard & Set
 app.include_router(projects_router.router, prefix="/api/projects", tags=["Projects"])
 app.include_router(equipment_router.router, prefix="/api/equipment", tags=["Equipment"])
 app.include_router(tasks_router.router, prefix="/api/tasks", tags=["Tasks & Matrix"])
-app.include_router(docs_router.router, prefix="/api", tags=["Documents & Jobs"])
+app.include_router(jobs_router.router, prefix="/api/jobs", tags=["Generation Queue"])
+app.include_router(search_router.router, prefix="/api/search", tags=["Global JSON Search"])
+app.include_router(docs_router.router, prefix="/api", tags=["Documents"])
 app.include_router(directories_router.router, prefix="/api/directories", tags=["Directories"])
 app.include_router(trash_router.router, prefix="/api/trash", tags=["Trash"])
 app.include_router(quality_router.router, prefix="/api", tags=["Quality, Remarks & ESKD"])

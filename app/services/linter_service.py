@@ -99,21 +99,40 @@ def lint_document(db: Session, document_id: int, version_id: int | None = None) 
     if not doc:
         raise ValueError(f"Документ id={document_id} не найден.")
 
+    active_vers = [v for v in doc.versions if v.deleted_at is None]
     ver = (
-        next((v for v in doc.versions if v.id == version_id), None)
+        next((v for v in active_vers if v.id == version_id), None)
         if version_id
-        else next((v for v in doc.versions if v.id == doc.current_version_id),
-                  doc.versions[-1] if doc.versions else None)
+        else next((v for v in active_vers if v.id == doc.current_version_id),
+                  active_vers[-1] if active_vers else None)
     )
     if not ver:
         raise ValueError(f"У документа id={document_id} отсутствует версия.")
 
     issues: list[dict[str, str]] = []
 
+    # 0. Проверка обязательного шаблона и языка (цепочка Doc -> Task -> Project)
+    assembler = ContextAssembler(db)
+    eff = assembler.resolve_settings(document_id)
+    if not eff.master_title:
+        issues.append(_issue(
+            "error",
+            "MISSING_TEMPLATE",
+            "Не задан шаблон оформления документа (ни в проекте, ни в задаче, ни в самом документе).",
+            "metadata.master_title",
+        ))
+    if not eff.language:
+        issues.append(_issue(
+            "error",
+            "MISSING_LANGUAGE",
+            "Не задан язык документа (ни в проекте, ни в задаче, ни в самом документе).",
+            "metadata.language",
+        ))
+
     # 1. Пробуем собрать контекст через ContextAssembler (включая Pydantic-валидацию)
     resolved_raw: dict[str, Any] = {}
     try:
-        resolved_raw, _ = ContextAssembler(db).assemble(document_id, ver.id)
+        resolved_raw, _ = assembler.assemble(document_id, ver.id, strict_template=False)
     except Exception as e:
         issues.append(_issue("error", "SCHEMA_OR_ASSEMBLY", f"Ошибка сборки/валидации контекста: {e}", "root"))
 
@@ -217,7 +236,7 @@ def lint_task(db: Session, task_id: int) -> dict[str, Any]:
         doc = td.document
         if doc.deleted_at is not None:
             continue
-        results.append(lint_document(db, doc.id, td.target_version_id or doc.current_version_id))
+        results.append(lint_document(db, doc.id, doc.current_version_id or td.target_version_id))
 
     total_errors = sum(r["errors_count"] for r in results)
     total_warnings = sum(r["warnings_count"] for r in results)

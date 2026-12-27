@@ -1,0 +1,60 @@
+/* ==========================================================================
+   Liquid Glass Surface System (U1) — unified glass across all rectangles
+   ========================================================================== */
+.glass-panel, .card-well, .nav-tile, .media-tile, .create-tile,
+.stamp-tile, .kpi-box, .btn, .icon-btn, .tile-hover-actions,
+.tile-act-btn, .modal-dialog, .drawer, .toast, .input, .select,
+.textarea, .readable-title-card, .readable-section, .ver-card,
+.mx-doc-pill, .mx-add, .dt-shell, .dt-bulk-bar, .lint-item,
+.doc-action-bar, .eq-group-card, .graph-stage, .graph-node {
+  corner-shape: squircle;
+}
+
+.glass-panel,
+.card-well {
+  position: relative;
+  background: var(--glass-bg);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  border-radius: 20px;
+}
+
+.card-well {
+  padding: 18px 20px;
+  transition: border-color var(--dur-mod) var(--ease-out), background-color var(--dur-mod) var(--ease-out);
+}
+
+.card-well.has-hud { border-color: var(--border-strong); }
+
+.glass-subpanel {
+  background: var(--glass-bg-subtle);
+  backdrop-filter: blur(14px) saturate(165%);
+  -webkit-backdrop-filter: blur(14px) saturate(165%);
+  border: 1px solid var(--border-subtle);
+  box-shadow: inset 0 1px 0 var(--glass-tl);
+  border-radius: 14px;
+}
+
+.hud-tl, .hud-br {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.hud-tl {
+  top: 8px; left: 8px;
+  border-top: 1.5px solid var(--hud-corner);
+  border-left: 1.5px solid var(--hud-corner);
+  border-top-left-radius: 4px;
+}
+
+.hud-br {
+  bottom: 8px; right: 8px;
+  border-bottom: 1.5px solid var(--hud-corner-warm);
+  border-right: 1.5px solid var(--hud-corner-warm);
+  border-bottom-right-radius: 4px;
+}

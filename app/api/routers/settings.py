@@ -18,13 +18,14 @@ from app.db.models import (
     GenerationJob,
     JobStatus,
 )
+from app.services.trash_service import get_trash_counts
 
 router = APIRouter()
 
 
 @router.get("/dashboard")
 def get_dashboard(db: Session = Depends(get_db)):
-    """Сводка для стартовой страницы (учитывает только активные документы, без корзины)."""
+    """Сводка для стартовой страницы (только активные сущности, без корзины)."""
     active_jobs = db.scalars(
         select(GenerationJob)
         .where(GenerationJob.status.in_([JobStatus.QUEUED, JobStatus.PROCESSING]))
@@ -33,18 +34,28 @@ def get_dashboard(db: Session = Depends(get_db)):
     ).all()
 
     recent_tasks = db.scalars(
-        select(Task).order_by(Task.updated_at.desc()).limit(6)
+        select(Task)
+        .where(Task.deleted_at.is_(None))
+        .order_by(Task.updated_at.desc())
+        .limit(6)
     ).all()
+
+    trash_counts = get_trash_counts(db)
 
     return {
         "counts": {
-            "projects": db.scalar(select(func.count(Project.id))) or 0,
+            "projects": db.scalar(
+                select(func.count(Project.id)).where(Project.deleted_at.is_(None))
+            ) or 0,
             "tasks_open": db.scalar(
                 select(func.count(Task.id)).where(
-                    Task.status.in_([TaskStatus.OPEN, TaskStatus.IN_PROGRESS, TaskStatus.IN_REVIEW])
+                    Task.deleted_at.is_(None),
+                    Task.status.in_([TaskStatus.OPEN, TaskStatus.IN_PROGRESS, TaskStatus.IN_REVIEW]),
                 )
             ) or 0,
-            "equipment": db.scalar(select(func.count(Equipment.id))) or 0,
+            "equipment": db.scalar(
+                select(func.count(Equipment.id)).where(Equipment.deleted_at.is_(None))
+            ) or 0,
             "documents": db.scalar(
                 select(func.count(Document.id)).where(Document.deleted_at.is_(None))
             ) or 0,
@@ -54,9 +65,9 @@ def get_dashboard(db: Session = Depends(get_db)):
                     Document.needs_rebuild.is_(True),
                 )
             ) or 0,
-            "trash_docs": db.scalar(
-                select(func.count(Document.id)).where(Document.deleted_at.is_not(None))
-            ) or 0,
+            "trash_docs": trash_counts["total"],
+            "trash_total": trash_counts["total"],
+            "trash_breakdown": trash_counts,
             "remarks_open": db.scalar(
                 select(func.count(Remark.id)).where(
                     Remark.status.in_([RemarkStatus.NEW, RemarkStatus.IN_PROGRESS, RemarkStatus.QUESTION])
@@ -91,7 +102,6 @@ def get_dashboard(db: Session = Depends(get_db)):
 
 @router.get("/settings/doc-types")
 def list_doc_types():
-    """Совместимость со старым маршрутом (основной — /api/directories/doc-types)."""
     return [
         {
             "code": s.code,
@@ -107,7 +117,6 @@ def list_doc_types():
 
 @router.get("/settings/app")
 def get_app_settings():
-    """Системные параметры самой программы Callidus для окна настроек."""
     return {
         "app_name": settings.APP_NAME,
         "app_version": settings.APP_VERSION,
@@ -115,6 +124,7 @@ def get_app_settings():
         "port": settings.PORT,
         "open_browser": settings.OPEN_BROWSER,
         "com_restart_every": settings.COM_RESTART_EVERY,
+        "clear_queue_on_lifecycle": settings.CLEAR_QUEUE_ON_LIFECYCLE,
         "db_path": str(settings.DB_PATH),
         "vault_dir": str(settings.VAULT_DIR),
         "templates_dir": str(settings.TEMPLATES_DIR),

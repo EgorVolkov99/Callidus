@@ -112,6 +112,7 @@ class ModularDocxBuilder:
                 self._inject_tables_for_section(sec_key, sec_context, sec_factory, template_doc_type)
 
                 sec_tpl.render(sec_context, jinja_env=self.word_env)
+                self._fix_header_footer_image_rels(sec_tpl)
 
                 stream = io.BytesIO()
                 sec_tpl.save(stream)
@@ -144,6 +145,7 @@ class ModularDocxBuilder:
         self._inject_signatures(master_context, master_tpl)
 
         master_tpl.render(master_context, jinja_env=self.word_env)
+        self._fix_header_footer_image_rels(master_tpl)
 
         output_path.parent.mkdir(parents=True, exist_ok=True)
         master_tpl.save(output_path)
@@ -637,31 +639,152 @@ class ModularDocxBuilder:
                 [10.0, 3.0, 4.0]
             )
 
+    def _resolve_signature_path(self, explicit_filename: str | None, fallback_name: str | None) -> Path | None:
+        """Ищет PNG-подпись в templates/signatures (с регистронезависимым поиском)."""
+        search_dirs = [
+            self.templates_dir / "signatures",
+        ]
+        candidates: list[str] = []
+        if explicit_filename:
+            raw = str(explicit_filename).strip()
+            if raw:
+                candidates.append(raw)
+                if not raw.lower().endswith(".png"):
+                    candidates.append(f"{raw}.png")
+        if fallback_name:
+            clean = str(fallback_name).strip().split()[0]
+            if clean:
+                candidates.append(f"{clean}.png")
+
+        for sdir in search_dirs:
+            if not sdir.exists():
+                continue
+            for cand in candidates:
+                direct = sdir / cand
+                if direct.exists():
+                    return direct
+            # Регистронезависимый fallback по имени файла
+            lower_map = {f.name.lower(): f for f in sdir.glob("*.png") if not f.name.startswith("~$")}
+            for cand in candidates:
+                hit = lower_map.get(cand.lower())
+                if hit:
+                    return hit
+        return None
+
     def _inject_signatures(self, context: dict, tpl: DocxTemplate):
         """
-        Умная загрузка подписей. Ищет .png файлы по английским фамилиям.
-        Ширина 3.0 см оптимальна для ГОСТовских штампов.
+        Загрузка PNG-подписей для штампов.
+        Приоритет: явный signature_filename из справочника Signer -> {last_name_eng}.png.
         """
-        company = context.get("company", {})
-        signatures_dir = self.templates_dir / "ms_word" / "signatures"
-
-        # Сопоставляем ключи контекста с полями фамилий из JSON
+        company = context.get("company", {}) or {}
         roles = {
-            "designer_sign": company.get("designer_eng"),
-            "inspector_sign": company.get("inspector_eng"),
-            "approver_sign": company.get("approver_eng")
+            "designer_sign": (company.get("designer_signature"), company.get("designer_eng")),
+            "inspector_sign": (company.get("inspector_signature"), company.get("inspector_eng")),
+            "norm_control_sign": (
+                company.get("norm_control_signature") or company.get("inspector_signature"),
+                company.get("norm_control_eng") or company.get("inspector_eng"),
+            ),
+            "approver_sign": (company.get("approver_signature"), company.get("approver_eng")),
         }
 
-        for sign_key, name in roles.items():
-            context[sign_key] = ""  # Если нет файла или фамилии - просто пустота
-            if name:
-                clean_name = str(name).strip()
-                img_path = signatures_dir / f"{clean_name}.png"
-                if img_path.exists():
-                    try:
-                        # Вставляем картинку с жестко заданной шириной (защита от разрыва ячеек)
-                        context[sign_key] = InlineImage(tpl, str(img_path), width=Cm(1.0))
-                    except Exception as e:
-                        logger.warning(f"[ModularBuilder] Ошибка вставки подписи {clean_name}: {e}")
-                else:
-                    logger.debug(f"[ModularBuilder] Подпись не найдена: {img_path}")
+        for sign_key, (explicit_fn, eng_name) in roles.items():
+            context[sign_key] = ""
+            img_path = self._resolve_signature_path(explicit_fn, eng_name)
+            if img_path is not None:
+                try:
+                    context[sign_key] = InlineImage(tpl, str(img_path), width=Cm(1.0))
+                except Exception as e:
+                    logger.warning(f"[ModularBuilder] Ошибка вставки подписи {img_path.name}: {e}")
+            elif explicit_fn or eng_name:
+                logger.warning(
+                    f"[ModularBuilder] Подпись для {sign_key} не найдена "
+                    f"(файл='{explicit_fn or ''}', фамилия='{eng_name or ''}')"
+                )
+
+    @staticmethod
+    def _fix_header_footer_image_rels(tpl: DocxTemplate) -> None:
+        """
+        Санитизация и перенос image-связей после рендера docxtpl:
+        1. Перебираем только существующие header/footer части через doc.part.rels.
+        2. Удаляем <w:drawing> внутри <mc:Fallback> (Word отклоняет DrawingML внутри VML как «Файл поврежден»).
+        3. Переносим image rId из document.xml.rels в .rels соответствующего колонтитула.
+        4. Удаляем «висячие» r:embed / r:id в колонтитулах и гарантируем уникальность docPr/@id и pic:cNvPr/@id.
+        """
+        doc = getattr(tpl, "docx", None)
+        if doc is None:
+            return
+        doc_rels = doc.part.rels
+        r_ns = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+        w_ns = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+        mc_ns = "http://schemas.openxmlformats.org/markup-compatibility/2006"
+        rel_attrs = (f"{{{r_ns}}}embed", f"{{{r_ns}}}id")
+
+        def _sanitize_part_xml(root_el, part=None, remap_images: bool = False) -> None:
+            for fallback in root_el.findall(f".//{{{mc_ns}}}Fallback"):
+                for drawing in list(fallback.findall(f".//{{{w_ns}}}drawing")):
+                    run_el = drawing.getparent()
+                    if run_el is not None:
+                        run_el.remove(drawing)
+                        if run_el.tag == f"{{{w_ns}}}r" and len(run_el) == 0:
+                            p_el = run_el.getparent()
+                            if p_el is not None:
+                                p_el.remove(run_el)
+
+            if remap_images and part is not None:
+                remapped: dict[str, str] = {}
+                for el in root_el.iter():
+                    for attr in rel_attrs:
+                        rid = el.get(attr)
+                        if not rid:
+                            continue
+                        if rid in remapped:
+                            el.set(attr, remapped[rid])
+                            continue
+                        if rid in doc_rels and "image" in str(doc_rels[rid].reltype):
+                            existing = part.rels.get(rid)
+                            if (
+                                    existing is None
+                                    or "image" not in str(existing.reltype)
+                                    or existing.target_part != doc_rels[rid].target_part
+                            ):
+                                new_rid = part.relate_to(doc_rels[rid].target_part, doc_rels[rid].reltype)
+                                remapped[rid] = new_rid
+                                el.set(attr, new_rid)
+
+                valid_rids = set(part.rels.keys())
+                for el in root_el.iter():
+                    for attr in rel_attrs:
+                        rid = el.get(attr)
+                        if rid and rid not in valid_rids:
+                            logger.warning(f"[ModularBuilder] Удалён битый rId={rid} из {part.partname}")
+                            del el.attrib[attr]
+
+            used_ids: set[str] = set()
+            next_id = 1000
+            for el in root_el.iter():
+                tag = str(el.tag)
+                local = tag.rsplit("}", 1)[-1] if "}" in tag else tag
+                if local in ("docPr", "cNvPr"):
+                    cur_id = el.get("id")
+                    if not cur_id or cur_id in used_ids:
+                        while str(next_id) in used_ids:
+                            next_id += 1
+                        el.set("id", str(next_id))
+                        used_ids.add(str(next_id))
+                        next_id += 1
+                    else:
+                        used_ids.add(cur_id)
+
+        seen_parts: set[int] = set()
+        for rel in list(doc_rels.values()):
+            rtype = str(rel.reltype)
+            if "header" not in rtype and "footer" not in rtype:
+                continue
+            part = rel.target_part
+            if id(part) in seen_parts:
+                continue
+            seen_parts.add(id(part))
+            _sanitize_part_xml(part._element, part=part, remap_images=True)
+
+        _sanitize_part_xml(doc.part._element, part=None, remap_images=False)
+

@@ -1,100 +1,129 @@
 from __future__ import annotations
 
-import shutil
-from datetime import datetime, timedelta, timezone
-from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import select
-from sqlalchemy.orm import Session, selectinload
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy.orm import Session
 
 from app.api.dependencies import get_db
-from app.core.config import settings
-from app.core.logger import logger
-from app.db.models import Document
+from app.schemas.pdm import TrashImpactIn, TrashRestoreIn
+from app.services.trash_service import (
+    EntityType,
+    TrashConflictError,
+    TrashNotFoundError,
+    TrashValidationError,
+    empty_trash as svc_empty_trash,
+    estimate_delete_impact,
+    hard_delete_entity,
+    list_trash_summary,
+    purge_expired_trash,  # noqa: F401 — реэкспорт для app/main.py
+    restore_entity,
+)
+from app.services.registry_sync_service import sync_registries_for_document
 
 router = APIRouter()
-TRASH_RETENTION_DAYS = 30
 
 
-def purge_expired_trash(db: Session) -> int:
-    """Удаляет документы, находящиеся в корзине более 30 дней, вместе с их файлами в vault."""
-    cutoff = datetime.now(timezone.utc) - timedelta(days=TRASH_RETENTION_DAYS)
-    expired = db.scalars(
-        select(Document).where(Document.deleted_at.is_not(None), Document.deleted_at < cutoff)
-    ).all()
-    count = 0
-    for doc in expired:
-        _hard_delete_document(db, doc)
-        count += 1
-    if count:
-        db.commit()
-        logger.info(f"[Trash] Автоочистка корзины: окончательно удалено документов: {count}")
-    return count
-
-
-def _hard_delete_document(db: Session, doc: Document) -> None:
-    vault_doc_dir = settings.VAULT_DIR / f"p_{doc.project_id}" / f"d_{doc.id}"
-    doc.current_version_id = None
-    db.flush()
-    db.delete(doc)
-    if vault_doc_dir.exists():
-        shutil.rmtree(vault_doc_dir, ignore_errors=True)
+def _handle_trash_err(exc: Exception) -> HTTPException:
+    if isinstance(exc, TrashNotFoundError):
+        return HTTPException(status_code=404, detail=str(exc))
+    if isinstance(exc, TrashConflictError):
+        return HTTPException(status_code=409, detail=str(exc))
+    if isinstance(exc, TrashValidationError):
+        return HTTPException(status_code=400, detail=str(exc))
+    return HTTPException(status_code=400, detail=str(exc))
 
 
 @router.get("")
-def list_trash(db: Session = Depends(get_db)):
-    docs = db.scalars(
-        select(Document)
-        .where(Document.deleted_at.is_not(None))
-        .options(selectinload(Document.project), selectinload(Document.versions))
-        .order_by(Document.deleted_at.desc())
-    ).all()
-
-    now = datetime.now(timezone.utc)
-    result = []
-    for d in docs:
-        del_at = d.deleted_at
-        if del_at and del_at.tzinfo is None:
-            del_at = del_at.replace(tzinfo=timezone.utc)
-        expires_at = del_at + timedelta(days=TRASH_RETENTION_DAYS)
-        days_left = max(0, (expires_at - now).days)
-        result.append({
-            "id": d.id,
-            "project_id": d.project_id,
-            "project_code": d.project.code if d.project else "",
-            "doc_type": d.doc_type,
-            "designation": d.designation,
-            "title_rus": d.title_rus,
-            "versions_count": len(d.versions),
-            "deleted_at": d.deleted_at,
-            "days_left": days_left,
-        })
-    return result
+def api_list_trash(
+    entity_type: str | None = Query(default=None),
+    db: Session = Depends(get_db),
+):
+    """Плоский список всех элементов корзины (обратно совместим с текущим фронтендом)."""
+    try:
+        return list_trash_summary(db, entity_type_raw=entity_type)["items"]
+    except Exception as exc:
+        raise _handle_trash_err(exc)
 
 
+@router.get("/summary")
+def api_trash_summary(
+    entity_type: str | None = Query(default=None),
+    db: Session = Depends(get_db),
+):
+    """Полная сводка корзины: {items, counts} по всем типам сущностей."""
+    try:
+        return list_trash_summary(db, entity_type_raw=entity_type)
+    except Exception as exc:
+        raise _handle_trash_err(exc)
+
+
+@router.post("/impact")
+def api_delete_impact(payload: TrashImpactIn, db: Session = Depends(get_db)):
+    """Оценка связанных сущностей перед удалением (для диалога каскада)."""
+    try:
+        return estimate_delete_impact(db, payload.entity_type, payload.ids)
+    except Exception as exc:
+        raise _handle_trash_err(exc)
+
+
+# Обратная совместимость со старыми маршрутами /api/trash/docs/{id}
 @router.post("/docs/{document_id}/restore")
-def restore_document(document_id: int, db: Session = Depends(get_db)):
-    doc = db.get(Document, document_id)
-    if not doc or doc.deleted_at is None:
-        raise HTTPException(status_code=404, detail="Документ не найден в корзине.")
-    doc.deleted_at = None
-    db.commit()
-    return {"restored": True, "id": doc.id}
+def api_restore_document_legacy(
+    document_id: int,
+    restore_batch: bool = Query(default=False),
+    db: Session = Depends(get_db),
+):
+    try:
+        res = restore_entity(db, EntityType.DOCUMENT.value, document_id, restore_batch=restore_batch)
+        sync_registries_for_document(db, document_id)
+        return res
+    except Exception as exc:
+        raise _handle_trash_err(exc)
 
 
 @router.delete("/docs/{document_id}")
-def permanently_delete_document(document_id: int, db: Session = Depends(get_db)):
-    doc = db.get(Document, document_id)
-    if not doc or doc.deleted_at is None:
-        raise HTTPException(status_code=404, detail="Документ не найден в корзине.")
-    _hard_delete_document(db, doc)
-    db.commit()
-    return {"permanently_deleted": True}
+def api_hard_delete_document_legacy(document_id: int, db: Session = Depends(get_db)):
+    try:
+        return hard_delete_entity(db, EntityType.DOCUMENT.value, document_id)
+    except Exception as exc:
+        raise _handle_trash_err(exc)
+
+
+# Универсальные маршруты для всех типов сущностей
+@router.post("/{entity_type}/{entity_id}/restore")
+def api_restore_entity(
+    entity_type: str,
+    entity_id: int,
+    payload: TrashRestoreIn | None = None,
+    db: Session = Depends(get_db),
+):
+    try:
+        restore_batch = payload.restore_batch if payload else False
+        res = restore_entity(db, entity_type, entity_id, restore_batch=restore_batch)
+        if entity_type == EntityType.DOCUMENT.value:
+            sync_registries_for_document(db, entity_id)
+        return res
+    except Exception as exc:
+        raise _handle_trash_err(exc)
+
+
+@router.delete("/{entity_type}/{entity_id}")
+def api_hard_delete_entity(
+    entity_type: str,
+    entity_id: int,
+    db: Session = Depends(get_db),
+):
+    try:
+        return hard_delete_entity(db, entity_type, entity_id)
+    except Exception as exc:
+        raise _handle_trash_err(exc)
 
 
 @router.post("/empty")
-def empty_trash(db: Session = Depends(get_db)):
-    docs = db.scalars(select(Document).where(Document.deleted_at.is_not(None))).all()
-    for doc in docs:
-        _hard_delete_document(db, doc)
-    db.commit()
-    return {"deleted_count": len(docs)}
+def api_empty_trash(
+    entity_type: str | None = Query(default=None),
+    db: Session = Depends(get_db),
+):
+    try:
+        return svc_empty_trash(db, entity_type_raw=entity_type)
+    except Exception as exc:
+        raise _handle_trash_err(exc)

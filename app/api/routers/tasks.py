@@ -28,7 +28,8 @@ from app.schemas.pdm import (
     TaskRegisterDocumentIn,
     GenerateRequestIn,
     ProjectEquipmentBatchCreate,
-    FanoutPassportsIn
+    FanoutPassportsIn,
+    BulkDeleteIn,
 )
 from app.services.kks_parser import parse_kks_input
 from app.services.hash_service import compute_template_bundle_hash
@@ -36,8 +37,11 @@ from workers.generation_worker import LocalGenerationWorker, enqueue_generation_
 from app.services.project_package_service import match_system_by_kks
 from app.services.equipment_package_service import ContentBatchImportIn, import_content_batch_for_task
 from app.services.vrk_service import refresh_vrk_document
-from app.services.vrk_service import refresh_vrk_document
+from app.services.trash_service import EntityType, TrashNotFoundError, TrashValidationError, soft_delete_entities
 from app.services.ve_service import refresh_ve_document
+from app.services.context_assembler import ContextAssembler
+from app.domain.doc_schema_catalog import build_empty_json
+from app.services.registry_sync_service import sync_registries_for_equipment
 
 router = APIRouter()
 
@@ -48,7 +52,7 @@ def list_tasks(
     status: str | None = Query(default=None),
     db: Session = Depends(get_db),
 ):
-    stmt = select(Task).order_by(Task.updated_at.desc())
+    stmt = select(Task).where(Task.deleted_at.is_(None)).order_by(Task.updated_at.desc())
     if project_id is not None:
         stmt = stmt.where(Task.project_id == project_id)
     if status:
@@ -89,21 +93,42 @@ def update_task(task_id: int, payload: TaskUpdate, db: Session = Depends(get_db)
     task = db.get(Task, task_id)
     if not task:
         raise HTTPException(status_code=404, detail="Задача не найдена.")
-    for k, v in payload.model_dump(exclude_unset=True).items():
+    updates = payload.model_dump(exclude_unset=True)
+    for k, v in updates.items():
         setattr(task, k, v)
+    if any(k in updates for k in ("master_title_override", "language_override", "issuing_org_override_id")):
+        task_docs = db.scalars(
+            select(Document)
+            .join(TaskDocument, TaskDocument.document_id == Document.id)
+            .where(TaskDocument.task_id == task_id, Document.deleted_at.is_(None))
+        ).all()
+        for td_doc in task_docs:
+            td_doc.needs_rebuild = True
     db.commit()
     db.refresh(task)
     return task
 
 
+@router.post("/bulk-delete")
+def bulk_delete_tasks(payload: BulkDeleteIn, db: Session = Depends(get_db)):
+    try:
+        return soft_delete_entities(db, EntityType.TASK.value, payload.ids, cascade=payload.cascade)
+    except TrashNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    except TrashValidationError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
 @router.delete("/{task_id}")
-def delete_task(task_id: int, db: Session = Depends(get_db)):
-    task = db.get(Task, task_id)
-    if not task:
-        raise HTTPException(status_code=404, detail="Задача не найдена.")
-    db.delete(task)
-    db.commit()
-    return {"deleted": True}
+def delete_task(
+    task_id: int,
+    cascade: bool = Query(default=False, description="Удалить также документы, привязанные к задаче"),
+    db: Session = Depends(get_db),
+):
+    try:
+        return soft_delete_entities(db, EntityType.TASK.value, [task_id], cascade=cascade)
+    except TrashNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
 
 
 # --- Управление составом оборудования внутри задачи ---
@@ -176,8 +201,8 @@ def get_task_matrix(task_id: int, db: Session = Depends(get_db)):
     def _current_tpl_hash(doc: Document) -> str:
         key = (
             doc.doc_type,
-            doc.master_title_override or task.project.master_title,
-            doc.language_override or task.project.language,
+            doc.master_title_override or task.master_title_override or task.project.master_title or "base",
+            doc.language_override or task.language_override or task.project.language or "rus-eng",
         )
         if key not in tpl_hash_cache:
             tpl_hash_cache[key] = compute_template_bundle_hash(*key)
@@ -201,6 +226,9 @@ def get_task_matrix(task_id: int, db: Session = Depends(get_db)):
             "group_code": (pe.equipment.default_specs or {}).get("group_code", ""),
             "dn_mm": (pe.equipment.default_specs or {}).get("dn_mm", ""),
             "body_material": (pe.equipment.default_specs or {}).get("body_material", ""),
+            "is_deleted": pe.is_deleted,
+            "equipment_deleted": bool(pe.equipment and pe.equipment.is_deleted),
+            "system_deleted": bool(sys_obj and sys_obj.is_deleted),
         })
 
     docs_payload = []
@@ -239,7 +267,7 @@ def get_task_matrix(task_id: int, db: Session = Depends(get_db)):
 
     return {
         "task": TaskOut.model_validate(task),
-        "project": {"id": task.project.id, "code": task.project.code, "name": task.project.name},
+        "project": {"id": task.project.id, "code": task.project.code, "name": task.project.name, "is_deleted": task.project.is_deleted},
         "columns": [
             {
                 "code": s.code,
@@ -298,12 +326,15 @@ def register_document_in_task(
             if not te_exists:
                 db.add(TaskEquipment(task_id=task_id, project_equipment_id=pe_id))
 
+    initial_json = payload.user_content_json or (
+        {} if doc.doc_type in ("vrk", "vrs", "ve") else build_empty_json(doc.doc_type)
+    )
     ver = DocumentVersion(
         document_id=doc.id,
         version_num=1,
         revision_num=0,
         status=DocVersionStatus.DRAFT,
-        user_content_json=payload.user_content_json,
+        user_content_json=initial_json,
     )
     db.add(ver)
     db.flush()
@@ -317,6 +348,8 @@ def register_document_in_task(
         refresh_vrk_document(db, doc.id)
     elif doc.doc_type == "ve" and not (payload.user_content_json or {}):
         refresh_ve_document(db, doc.id)
+    else:
+        sync_registries_for_equipment(db, task.project_id, pe_ids, trigger_doc_id=doc.id)
 
     return {"document_id": doc.id, "version_id": ver.id, "task_document_id": td.id}
 
@@ -389,12 +422,29 @@ def generate_task_documents(
             continue
         if filter_ids and doc.id not in filter_ids:
             continue
-        ver_id = td.target_version_id or doc.current_version_id
+        ver_id = doc.current_version_id or td.target_version_id
         if ver_id:
             targets.append((doc.id, ver_id))
 
     if not targets:
         raise HTTPException(status_code=400, detail="В задаче нет активных документов для генерации.")
+
+    assembler = ContextAssembler(db)
+    for doc_id, _ in targets:
+        eff = assembler.resolve_settings(
+            doc_id,
+            task_id=task.id,
+            master_title_override=payload.master_title,
+            language_override=payload.language,
+            issuing_org_override_id=payload.issuing_org_id,
+        )
+        if not eff.is_complete:
+            missing_lbl = ", ".join(eff.missing_fields)
+            raise HTTPException(
+                status_code=400,
+                detail=f"Невозможно запустить генерацию: для документа #{doc_id} не заданы {missing_lbl}. "
+                f"Выберите шаблон и язык в проекте, задаче, документе или окне генерации.",
+            )
 
     job = enqueue_generation_job(
         db,
@@ -427,7 +477,7 @@ def add_catalog_equipment_to_task(
         raise HTTPException(status_code=404, detail="Задача не найдена.")
 
     project_systems = (
-        list(db.scalars(select(ProjectSystem).where(ProjectSystem.project_id == task.project_id)).all())
+        list(db.scalars(select(ProjectSystem).where(ProjectSystem.project_id == task.project_id, ProjectSystem.deleted_at.is_(None))).all())
         if payload.system_id is None else []
     )
     kks_list = parse_kks_input(payload.kks_raw) or [""]
@@ -536,7 +586,7 @@ def fanout_passports_for_task(
             version_num=1,
             revision_num=0,
             status=DocVersionStatus.DRAFT,
-            user_content_json=copy.deepcopy(payload.base_content_json),
+            user_content_json=copy.deepcopy(payload.base_content_json) if payload.base_content_json else build_empty_json("passport"),
         )
         db.add(ver)
         db.flush()
@@ -547,6 +597,8 @@ def fanout_passports_for_task(
         seq += 1
 
     db.commit()
+    if created_ids:
+        sync_registries_for_equipment(db, task.project_id, payload.project_equipment_ids)
     return {"created_doc_ids": created_ids, "updated_doc_ids": updated_ids}
 
 

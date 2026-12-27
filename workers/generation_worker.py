@@ -20,6 +20,7 @@ from app.db.models import (
     JobStatus,
 )
 from app.services.context_assembler import ContextAssembler
+from app.domain.context_hasher import compute_context_hash
 from app.services.hash_service import (
     sha256_file,
     compute_template_bundle_hash,
@@ -136,9 +137,11 @@ class LocalGenerationWorker:
                     resolved_raw, prepared = assembler.assemble(
                         document_id=item.document_id,
                         version_id=item.version_id,
+                        task_id=job.task_id,
                         master_title_override=job.master_title_override,
                         language_override=job.language_override,
                         issuing_org_override_id=job.issuing_org_override_id,
+                        strict_template=True,
                     )
                     doc = db.get(Document, item.document_id)
                     ver = db.get(DocumentVersion, item.version_id)
@@ -164,7 +167,9 @@ class LocalGenerationWorker:
                     final_docx = vault_dir / "doc.docx"
                     shutil.move(str(built_docx), str(final_docx))
 
-                    # Сохраняем снапшот и хэш шаблонов в DocumentVersion
+                    # Сохраняем снапшот и хэш шаблонов; rendered_context_hash и needs_rebuild=False
+                    # фиксируются только ПОСЛЕ успешной обработки в Word COM (чтобы при ошибке COM не показывался старый PDF)
+                    ctx_hash = compute_context_hash(resolved_raw)
                     ver.resolved_snapshot_json = resolved_raw
                     ver.template_bundle_hash = compute_template_bundle_hash(
                         doc_type=doc_type,
@@ -172,10 +177,9 @@ class LocalGenerationWorker:
                         language=language,
                     )
                     ver.docx_path = str(final_docx.relative_to(settings.STORAGE_DIR).as_posix())
-                    doc.needs_rebuild = False
 
                     final_pdf = (vault_dir / "doc.pdf") if need_pdf else None
-                    com_queue.append((item.id, ver.id, final_docx, final_pdf, export_name))
+                    com_queue.append((item.id, ver.id, final_docx, final_pdf, export_name, ctx_hash))
                     item.stage = "Ожидание обновления полей Word..."
                     db.commit()
 
@@ -193,7 +197,7 @@ class LocalGenerationWorker:
         if com_queue:
             try:
                 with WordComSession(restart_every=settings.COM_RESTART_EVERY) as word_session:
-                    for item_id, ver_id, docx_path, pdf_path, export_name in com_queue:
+                    for item_id, ver_id, docx_path, pdf_path, export_name, ctx_hash in com_queue:
                         if self._stop_event.is_set():
                             break
                         with SessionLocal() as db:
@@ -214,6 +218,10 @@ class LocalGenerationWorker:
                                 if pdf_path and pdf_path.exists():
                                     ver.pdf_path = str(pdf_path.relative_to(settings.STORAGE_DIR).as_posix())
                                     ver.pdf_sha256 = sha256_file(pdf_path)
+                                ver.rendered_context_hash = ctx_hash
+                                doc_obj = db.get(Document, ver.document_id)
+                                if doc_obj:
+                                    doc_obj.needs_rebuild = False
 
                                 if need_docx and docx_path.exists():
                                     zip_entries.append((docx_path, f"{export_name}.docx"))
@@ -228,6 +236,12 @@ class LocalGenerationWorker:
                             except Exception as e:
                                 err_tb = traceback.format_exc()
                                 logger.error(f"[GenerationWorker] Ошибка Word COM (item={item_id}):\n{err_tb}")
+                                # Сбрасываем хэш рендера и оставляем needs_rebuild=True, чтобы UI не показывал устаревший PDF
+                                if ver is not None:
+                                    ver.rendered_context_hash = ""
+                                    doc_obj = db.get(Document, ver.document_id)
+                                    if doc_obj:
+                                        doc_obj.needs_rebuild = True
                                 item.status = JobStatus.FAILED
                                 item.stage = "Ошибка Word COM"
                                 item.error_message = str(e)

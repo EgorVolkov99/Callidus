@@ -1,6 +1,4 @@
 from __future__ import annotations
-from datetime import datetime
-from sqlalchemy import DateTime
 
 from enum import StrEnum
 from typing import TYPE_CHECKING, Any
@@ -14,7 +12,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.db.base import Base, TimestampMixin
+from app.db.base import Base, TimestampMixin, SoftDeleteMixin
 
 if TYPE_CHECKING:
     from app.db.models.project import Project
@@ -25,14 +23,14 @@ if TYPE_CHECKING:
 
 
 class DocVersionStatus(StrEnum):
-    DRAFT = "draft"              # В разработке
-    IN_REVIEW = "in_review"      # На согласовании
-    APPROVED = "approved"        # Утвержден (immutable)
-    SUPERSEDED = "superseded"    # Заменен новой версией
-    ANNULLED = "annulled"        # Аннулирован
+    DRAFT = "draft"
+    IN_REVIEW = "in_review"
+    APPROVED = "approved"
+    SUPERSEDED = "superseded"
+    ANNULLED = "annulled"
 
 
-class Document(Base, TimestampMixin):
+class Document(Base, TimestampMixin, SoftDeleteMixin):
     __tablename__ = "documents"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
@@ -40,14 +38,13 @@ class Document(Base, TimestampMixin):
         ForeignKey("projects.id", ondelete="CASCADE"), index=True, nullable=False
     )
 
-    doc_type: Mapped[str] = mapped_column(String(32), index=True, nullable=False)  # passport, manual, tk, toir, kttd...
+    doc_type: Mapped[str] = mapped_column(String(32), index=True, nullable=False)
     designation: Mapped[str] = mapped_column(String(255), index=True, default="")
     document_kks: Mapped[str] = mapped_column(String(255), default="")
-    inv_num: Mapped[str | None] = mapped_column(String(64), nullable=True)  # Инв. № по ГОСТ 2.501
+    inv_num: Mapped[str | None] = mapped_column(String(64), nullable=True)
     title_rus: Mapped[str] = mapped_column(String(500), default="")
     title_eng: Mapped[str] = mapped_column(String(500), default="")
 
-    # Переопределение настроек проекта (если None — наследуются от Project)
     master_title_override: Mapped[str | None] = mapped_column(String(64), nullable=True)
     language_override: Mapped[str | None] = mapped_column(String(32), nullable=True)
     issuing_org_override_id: Mapped[int | None] = mapped_column(
@@ -55,14 +52,14 @@ class Document(Base, TimestampMixin):
         index=True,
         nullable=True,
     )
-    deleted_at: Mapped[datetime | None] = mapped_column(
-        DateTime(timezone=True), index=True, nullable=True
-    )
+
+    # Ручное переопределение отображения систем на титульном листе (если систем много)
+    system_display_override_rus: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    system_display_override_eng: Mapped[str | None] = mapped_column(String(500), nullable=True)
 
     is_group: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     needs_rebuild: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
 
-    # Указатель на актуальную версию (use_alter=True разрывает циклический FK в SQLite/Alembic)
     current_version_id: Mapped[int | None] = mapped_column(
         ForeignKey("document_versions.id", use_alter=True, name="fk_document_current_version", ondelete="SET NULL"),
         nullable=True,
@@ -138,7 +135,7 @@ class DocumentLink(Base):
     target_doc_id: Mapped[int] = mapped_column(
         ForeignKey("documents.id", ondelete="CASCADE"), index=True, nullable=False
     )
-    link_type: Mapped[str] = mapped_column(String(64), default="references")  # references_manual | belongs_to_set
+    link_type: Mapped[str] = mapped_column(String(64), default="references")
 
     source_document: Mapped["Document"] = relationship(
         back_populates="outgoing_links", foreign_keys=[source_doc_id]
@@ -148,8 +145,8 @@ class DocumentLink(Base):
     )
 
 
-class DocumentVersion(Base, TimestampMixin):
-    """Иммутабельный снимок версии документа (ГОСТ 2.051)."""
+class DocumentVersion(Base, TimestampMixin, SoftDeleteMixin):
+    """Снимок версии документа (ГОСТ 2.051)."""
     __tablename__ = "document_versions"
     __table_args__ = (
         UniqueConstraint("document_id", "version_num", name="uq_doc_version_num"),
@@ -160,14 +157,15 @@ class DocumentVersion(Base, TimestampMixin):
         ForeignKey("documents.id", ondelete="CASCADE"), index=True, nullable=False
     )
     version_num: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
-    revision_num: Mapped[int] = mapped_column(Integer, default=0, nullable=False)  # Официальный № изм. (0 = первичный)
+    revision_num: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     status: Mapped[str] = mapped_column(String(32), default=DocVersionStatus.DRAFT, nullable=False)
 
-    # Контент документа (только разделы) и полный склеенный снапшот на момент сборки
     user_content_json: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict, nullable=False)
+    signing_dates: Mapped[dict[str, str]] = mapped_column(JSON, default=dict, nullable=False)
     resolved_snapshot_json: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
 
-    # Артефакты и целостность (для УЛ по ГОСТ 2.051)
+    # Хэш контекста на момент последней сборки DOCX/PDF (инвалидация PDF на DRAFT)
+    rendered_context_hash: Mapped[str] = mapped_column(String(64), default="", nullable=False)
     template_bundle_hash: Mapped[str] = mapped_column(String(64), default="")
     docx_path: Mapped[str | None] = mapped_column(String(500), nullable=True)
     pdf_path: Mapped[str | None] = mapped_column(String(500), nullable=True)
@@ -175,7 +173,6 @@ class DocumentVersion(Base, TimestampMixin):
     pdf_sha256: Mapped[str] = mapped_column(String(64), default="")
     page_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
 
-    # Результаты Pre-flight Линтера
     linter_report_json: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list, nullable=False)
     linter_passed: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
 

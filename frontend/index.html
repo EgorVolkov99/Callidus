@@ -10,14 +10,25 @@
   <link rel="stylesheet" href="/static/css/callidus.css" />
 </head>
 <body>
+  <!-- Живая фоновая аура (GPU transform/opacity) + инженерная сетка -->
+  <div class="ambient-aura" aria-hidden="true">
+    <span class="aura-blob aura-blob-1"></span>
+    <span class="aura-blob aura-blob-2"></span>
+    <span class="aura-blob aura-blob-3"></span>
+  </div>
+  <div class="ambient-grid" aria-hidden="true"></div>
+
   <div class="app-shell">
     <!-- Плавающий Liquid Glass док -->
-    <header class="dock">
-      <a class="brand" href="#dashboard">
-        <span class="dot"></span>
-        <span>CALLIDUS</span>
-        <span class="brand-sub">PDM</span>
-      </a>
+    <header class="dock glass-panel">
+      <div class="dock-left">
+        <button type="button" class="icon-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Меню навигации" title="Меню">☰</button>
+        <a class="brand" href="#dashboard">
+          <span class="dot"></span>
+          <span>CALLIDUS</span>
+          <span class="brand-sub">PDM</span>
+        </a>
+      </div>
 
       <nav class="dock-nav seg-track" id="mainNav" aria-label="Основная навигация">
         <span class="seg-glider" aria-hidden="true"></span>
@@ -26,11 +37,15 @@
         <a href="#equipment" data-nav="equipment">Оборудование</a>
         <a href="#tasks" data-nav="tasks">Задачи</a>
         <a href="#documents" data-nav="documents">Документы</a>
-        <a href="#quality" data-nav="quality" title="Реестр замечаний, Bulk Patcher и выпуск ИИ / УЛ">Контроль</a>
+        <a href="#quality" data-nav="quality" title="Реестр замечаний, поиск JSON и выпуск ИИ / УЛ">Контроль</a>
         <a href="#directories" data-nav="directories">Справочники</a>
       </nav>
 
       <div class="dock-right">
+        <a class="dock-icon-btn" href="#search" data-nav="search" title="Глобальный поиск и замена JSON (Ctrl+Shift+F)" aria-label="Глобальный поиск JSON">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </a>
+
         <button type="button" class="dock-pill" id="btnOpenQueue" title="Очередь генерации Word / PDF">
           <span class="queue-dot" id="queueDot"></span>
           <span id="queueLabel">Очередь: 0</span>
@@ -41,7 +56,7 @@
           <span class="mono" id="trashCount">0</span>
         </a>
 
-        <a class="dock-icon-btn" href="#app-settings" data-nav="app-settings" title="Настройки программы">
+        <a class="dock-icon-btn" href="#app-settings" data-nav="app-settings" title="Настройки программы" aria-label="Настройки программы">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         </a>
 
@@ -62,29 +77,64 @@
     </footer>
   </div>
 
+  <!-- Боковая мобильная панель навигации (для узкого окна) -->
+  <div class="drawer-backdrop" id="mobileNavBackdrop" hidden></div>
+  <aside class="drawer drawer-left glass-panel" id="mobileNavDrawer" aria-label="Боковое меню" hidden>
+    <div class="drawer-head">
+      <div>
+        <div class="micro-tag">CALLIDUS PDM · НАВИГАЦИЯ</div>
+        <h2 class="drawer-title">Разделы</h2>
+      </div>
+      <button type="button" class="icon-btn" id="btnCloseMobileNav" aria-label="Закрыть">✖</button>
+    </div>
+    <div class="drawer-body mobile-nav-links" id="mobileNavBody">
+      <a href="#dashboard" data-nav="dashboard">Главная</a>
+      <a href="#projects" data-nav="projects">Проекты</a>
+      <a href="#equipment" data-nav="equipment">Оборудование</a>
+      <a href="#tasks" data-nav="tasks">Задачи</a>
+      <a href="#documents" data-nav="documents">Документы</a>
+      <a href="#search" data-nav="search">Поиск по JSON (Ctrl+Shift+F)</a>
+      <a href="#quality" data-nav="quality">Контроль и ЕСКД</a>
+      <a href="#directories" data-nav="directories">Справочники</a>
+      <a href="#trash" data-nav="trash">Корзина</a>
+      <a href="#app-settings" data-nav="app-settings">Настройки</a>
+      <div class="mobile-nav-footer">
+        <div class="micro-tag" style="margin-bottom:6px;">ТЕМА ОФОРМЛЕНИЯ</div>
+        <div class="theme-seg seg-track" id="mobileThemeSeg" role="group" aria-label="Тема (моб.)" style="width:100%;justify-content:space-between;">
+          <span class="seg-glider" aria-hidden="true"></span>
+          <button type="button" data-theme-set="dark" style="flex:1;">Тёмная</button>
+          <button type="button" data-theme-set="light" style="flex:1;">Светлая</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
   <!-- Боковая панель очереди генерации -->
   <div class="drawer-backdrop" id="queueDrawerBackdrop" hidden></div>
-  <aside class="drawer" id="queueDrawer" aria-label="Очередь генерации" hidden>
+  <aside class="drawer glass-panel" id="queueDrawer" aria-label="Очередь генерации" hidden>
     <div class="drawer-head">
       <div>
         <div class="micro-tag">COM-ВОРКЕР · SQLITE QUEUE</div>
         <h2 class="drawer-title">Очередь генерации</h2>
       </div>
-      <button type="button" class="icon-btn" id="btnCloseQueue" aria-label="Закрыть">✕</button>
+      <div class="actions-row">
+        <button type="button" class="btn btn-sm btn-ghost" id="btnClearQueue" title="Очистить историю и ожидающие задачи">✖ Очистить</button>
+        <button type="button" class="icon-btn" id="btnCloseQueue" aria-label="Закрыть">✖</button>
+      </div>
     </div>
     <div class="drawer-body" id="queueDrawerBody"></div>
   </aside>
 
   <!-- Универсальное модальное окно -->
   <div class="modal-backdrop" id="modalBackdrop" hidden>
-    <div class="modal-dialog" role="dialog" aria-modal="true" id="modalDialog">
+    <div class="modal-dialog glass-panel" role="dialog" aria-modal="true" id="modalDialog">
       <span class="hud-tl"></span><span class="hud-br"></span>
       <div class="modal-head">
         <div>
           <div class="micro-tag" id="modalEyebrow"></div>
           <h2 class="modal-title" id="modalTitle"></h2>
         </div>
-        <button type="button" class="icon-btn" id="modalCloseBtn" aria-label="Закрыть">✕</button>
+        <button type="button" class="icon-btn" id="modalCloseBtn" aria-label="Закрыть">✖</button>
       </div>
       <div class="modal-body" id="modalBody"></div>
     </div>
@@ -93,6 +143,6 @@
   <!-- Уведомления -->
   <div class="toast-stack" id="toastStack" aria-live="polite"></div>
 
-  <script type="module" src="/static/js/app.js"></script>
+  <script type="module" src="/static/js/main.js"></script>
 </body>
 </html>

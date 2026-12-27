@@ -1,25 +1,34 @@
 from __future__ import annotations
-import shutil
 
-from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, File, Path
-from fastapi.responses import FileResponse
+from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, File
 from sqlalchemy import select, or_
 from sqlalchemy.orm import Session, selectinload
 
 from app.api.dependencies import get_db
-from app.db.models import Equipment, ProjectEquipment, DocumentEquipment, Document
-from app.schemas.pdm import EquipmentCreate, EquipmentUpdate, EquipmentOut
 from app.core.config import settings
+from app.db.models import Equipment, ProjectEquipment, DocumentEquipment, Document
+from app.schemas.pdm import EquipmentCreate, EquipmentUpdate, EquipmentOut, BulkDeleteIn
+from app.services.media_service import save_image_file, resolve_stored_media
+from app.services.trash_service import (
+    EntityType,
+    TrashNotFoundError,
+    TrashValidationError,
+    soft_delete_entities,
+)
 
 router = APIRouter()
 
 
 @router.get("", response_model=list[EquipmentOut])
 def list_equipment(
-    q: str | None = Query(default=None, description="Поиск по наименованию, бренду, модели"),
+    q: str | None = Query(default=None, description="Поиск по наименованию, бренду, модели, обозначению"),
     db: Session = Depends(get_db),
 ):
-    stmt = select(Equipment).order_by(Equipment.name_rus, Equipment.brand, Equipment.model)
+    stmt = (
+        select(Equipment)
+        .where(Equipment.deleted_at.is_(None))
+        .order_by(Equipment.name_rus, Equipment.brand, Equipment.model)
+    )
     if q and q.strip():
         pattern = f"%{q.strip()}%"
         stmt = stmt.where(
@@ -28,6 +37,7 @@ def list_equipment(
                 Equipment.name_eng.ilike(pattern),
                 Equipment.brand.ilike(pattern),
                 Equipment.model.ilike(pattern),
+                Equipment.kd_designation.ilike(pattern),
             )
         )
     return db.scalars(stmt).all()
@@ -40,6 +50,16 @@ def create_equipment(payload: EquipmentCreate, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(eq)
     return eq
+
+
+@router.post("/bulk-delete")
+def bulk_delete_equipment(payload: BulkDeleteIn, db: Session = Depends(get_db)):
+    try:
+        return soft_delete_entities(db, EntityType.EQUIPMENT.value, payload.ids, cascade=payload.cascade)
+    except TrashNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    except TrashValidationError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
 
 
 @router.get("/{equipment_id}", response_model=EquipmentOut)
@@ -59,12 +79,11 @@ def update_equipment(equipment_id: int, payload: EquipmentUpdate, db: Session = 
     for k, v in payload.model_dump(exclude_unset=True).items():
         setattr(eq, k, v)
 
-    # Помечаем все документы, использующие это изделие, к пересборке
     affected_docs = db.scalars(
         select(Document)
         .join(DocumentEquipment, DocumentEquipment.document_id == Document.id)
         .join(ProjectEquipment, ProjectEquipment.id == DocumentEquipment.project_equipment_id)
-        .where(ProjectEquipment.equipment_id == equipment_id)
+        .where(ProjectEquipment.equipment_id == equipment_id, Document.deleted_at.is_(None))
     ).all()
     for doc in affected_docs:
         doc.needs_rebuild = True
@@ -75,28 +94,20 @@ def update_equipment(equipment_id: int, payload: EquipmentUpdate, db: Session = 
 
 
 @router.delete("/{equipment_id}")
-def delete_equipment(equipment_id: int, db: Session = Depends(get_db)):
-    eq = db.get(Equipment, equipment_id)
-    if not eq:
-        raise HTTPException(status_code=404, detail="Изделие не найдено.")
-
-    in_use = db.scalar(
-        select(ProjectEquipment.id).where(ProjectEquipment.equipment_id == equipment_id).limit(1)
-    )
-    if in_use is not None:
-        raise HTTPException(
-            status_code=409,
-            detail="Нельзя удалить изделие: оно привязано к одному или нескольким проектам.",
-        )
-
-    db.delete(eq)
-    db.commit()
-    return {"deleted": True}
+def delete_equipment(
+    equipment_id: int,
+    cascade: bool = Query(default=False, description="Удалить также позиции в проектах и связанные документы"),
+    db: Session = Depends(get_db),
+):
+    try:
+        return soft_delete_entities(db, EntityType.EQUIPMENT.value, [equipment_id], cascade=cascade)
+    except TrashNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
 
 
 @router.get("/{equipment_id}/usage")
 def get_equipment_usage(equipment_id: int, db: Session = Depends(get_db)):
-    """Карточка применяемости изделия по ГОСТ 2.501: в каких проектах и документах используется."""
+    """Карточка применяемости изделия по ГОСТ 2.501 (безопасно отражает ссылки на удалённые проекты/системы)."""
     eq = db.scalar(
         select(Equipment)
         .where(Equipment.id == equipment_id)
@@ -111,15 +122,19 @@ def get_equipment_usage(equipment_id: int, db: Session = Depends(get_db)):
     if not eq:
         raise HTTPException(status_code=404, detail="Изделие не найдено.")
 
+    active_usages = [pe for pe in eq.project_usages if pe.deleted_at is None]
     return {
         "equipment": EquipmentOut.model_validate(eq),
+        "equipment_deleted": eq.is_deleted,
         "usages": [
             {
                 "project_equipment_id": pe.id,
                 "project_id": pe.project_id,
-                "project_code": pe.project.code,
-                "project_name": pe.project.name,
+                "project_code": pe.project.code if pe.project else "",
+                "project_name": pe.project.name if pe.project else "",
+                "project_deleted": bool(pe.project and pe.project.is_deleted),
                 "system_code": pe.system.code if pe.system else "",
+                "system_deleted": bool(pe.system and pe.system.is_deleted),
                 "kks_code": pe.kks_code,
                 "documents": [
                     {
@@ -129,11 +144,13 @@ def get_equipment_usage(equipment_id: int, db: Session = Depends(get_db)):
                         "needs_rebuild": lnk.document.needs_rebuild,
                     }
                     for lnk in pe.document_links
+                    if lnk.document.deleted_at is None
                 ],
             }
-            for pe in eq.project_usages
+            for pe in active_usages
         ],
     }
+
 
 @router.post("/{equipment_id}/image")
 def upload_equipment_image(
@@ -144,27 +161,19 @@ def upload_equipment_image(
     eq = db.get(Equipment, equipment_id)
     if not eq:
         raise HTTPException(status_code=404, detail="Изделие не найдено.")
-    ext = Path(file.filename or "photo.png").suffix.lower()
-    if ext not in {".png", ".jpg", ".jpeg", ".webp"}:
-        raise HTTPException(status_code=400, detail="Допустимы только PNG, JPG, WEBP.")
 
-    target_dir = settings.VAULT_DIR / "equipment" / f"eq_{equipment_id}"
-    target_dir.mkdir(parents=True, exist_ok=True)
-    target = target_dir / f"photo{ext}"
-    with target.open("wb") as buf:
-        shutil.copyfileobj(file.file, buf)
-
-    eq.image_path = str(target.relative_to(settings.STORAGE_DIR).as_posix())
+    rel_path, short_hash = save_image_file(
+        file,
+        target_dir=settings.VAULT_DIR / "equipment" / f"eq_{equipment_id}",
+        stem="photo",
+    )
+    eq.image_path = rel_path
     db.commit()
-    return {"image_url": f"/api/equipment/{equipment_id}/image"}
+    return {"image_url": f"/api/equipment/{equipment_id}/image?v={short_hash}"}
 
 
 @router.get("/{equipment_id}/image")
 def get_equipment_image(equipment_id: int, db: Session = Depends(get_db)):
     eq = db.get(Equipment, equipment_id)
-    if not eq or not eq.image_path:
-        raise HTTPException(status_code=404, detail="Изображение не загружено.")
-    full_path = settings.STORAGE_DIR / eq.image_path
-    if not full_path.exists():
-        raise HTTPException(status_code=404, detail="Файл изображения отсутствует на диске.")
-    return FileResponse(full_path)
+    rel_path = eq.image_path if eq else None
+    return resolve_stored_media(rel_path, not_found_detail="Изображение не загружено.")

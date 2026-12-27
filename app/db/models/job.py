@@ -13,6 +13,7 @@ class JobStatus(StrEnum):
     COMPLETED = "completed"
     FAILED = "failed"
     INTERRUPTED = "interrupted"
+    CANCELLED = "cancelled"
 
 
 class GenerationJob(Base, TimestampMixin):
@@ -66,7 +67,7 @@ class GenerationJobItem(Base, TimestampMixin):
 
     display_name: Mapped[str] = mapped_column(String(500), default="")
     status: Mapped[str] = mapped_column(String(32), default=JobStatus.QUEUED, nullable=False)
-    stage: Mapped[str] = mapped_column(String(128), default="Ожидание...")  # docx | pdf | hash | done
+    stage: Mapped[str] = mapped_column(String(128), default="Ожидание...")
     error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
     error_traceback: Mapped[str | None] = mapped_column(Text, nullable=True)
 

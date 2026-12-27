@@ -6,13 +6,14 @@ from typing import TYPE_CHECKING
 from sqlalchemy import String, Text, Integer, Date, ForeignKey, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.db.base import Base, TimestampMixin
+from app.db.base import Base, TimestampMixin, SoftDeleteMixin
 
 if TYPE_CHECKING:
     from app.db.models.project import Project
     from app.db.models.equipment import ProjectEquipment
     from app.db.models.document import Document, DocumentVersion
     from app.db.models.change import ChangeOrder, Remark
+    from app.db.models.company import Organization
 
 
 class TaskStatus(StrEnum):
@@ -24,12 +25,12 @@ class TaskStatus(StrEnum):
 
 
 class TaskType(StrEnum):
-    INITIAL_RELEASE = "initial_release"  # Первичная разработка комплекта
-    REMARK_FIX = "remark_fix"            # Отработка замечаний заказчика
-    REVISION = "revision"                # Внесение изменений по ИИ / Журналу
+    INITIAL_RELEASE = "initial_release"
+    REMARK_FIX = "remark_fix"
+    REVISION = "revision"
 
 
-class Task(Base, TimestampMixin):
+class Task(Base, TimestampMixin, SoftDeleteMixin):
     __tablename__ = "tasks"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
@@ -42,7 +43,17 @@ class Task(Base, TimestampMixin):
     status: Mapped[str] = mapped_column(String(32), default=TaskStatus.OPEN, nullable=False)
     due_date: Mapped[date | None] = mapped_column(Date, nullable=True)
 
+    # Переопределение параметров оформления на уровне задачи
+    master_title_override: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    language_override: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    issuing_org_override_id: Mapped[int | None] = mapped_column(
+        ForeignKey("organizations.id", name="fk_tasks_issuing_org_override_id", ondelete="SET NULL"),
+        index=True,
+        nullable=True,
+    )
+
     project: Mapped["Project"] = relationship(back_populates="tasks")
+    issuing_org_override: Mapped["Organization | None"] = relationship()
     equipment_links: Mapped[list["TaskEquipment"]] = relationship(
         back_populates="task", cascade="all, delete-orphan"
     )
@@ -54,7 +65,7 @@ class Task(Base, TimestampMixin):
 
 
 class TaskEquipment(Base):
-    """Оборудование проекта, включенное в рамки данной задачи (строки Матрицы комплектности)."""
+    """Оборудование проекта, включённое в рамки данной задачи (строки Матрицы комплектности)."""
     __tablename__ = "task_equipment"
     __table_args__ = (
         UniqueConstraint("task_id", "project_equipment_id", name="uq_task_proj_eq"),
@@ -89,7 +100,7 @@ class TaskDocument(Base, TimestampMixin):
     target_version_id: Mapped[int | None] = mapped_column(
         ForeignKey("document_versions.id", ondelete="SET NULL"), nullable=True
     )
-    status: Mapped[str] = mapped_column(String(32), default="todo", nullable=False)  # todo | ready | built | approved
+    status: Mapped[str] = mapped_column(String(32), default="todo", nullable=False)
 
     task: Mapped["Task"] = relationship(back_populates="document_links")
     document: Mapped["Document"] = relationship(back_populates="task_links")

@@ -1,9 +1,9 @@
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, datetime
 from enum import StrEnum
 from typing import TYPE_CHECKING, Any
-from sqlalchemy import String, Text, Integer, Date, ForeignKey, JSON, UniqueConstraint
+from sqlalchemy import String, Text, Integer, Date, DateTime, ForeignKey, JSON, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base, TimestampMixin
@@ -143,3 +143,13 @@ class RemarkDocument(Base):
 
     remark: Mapped["Remark"] = relationship(back_populates="document_links")
     document: Mapped["Document"] = relationship(back_populates="remark_links")
+
+
+class BulkPatchLog(Base, TimestampMixin):
+    """Журнал массовых замен по JSON для безопасного отката (Undo)."""
+    __tablename__ = "bulk_patch_logs"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    query_meta_json: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict, nullable=False)
+    affected_versions_json: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list, nullable=False)
+    reverted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

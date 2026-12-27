@@ -7,7 +7,8 @@ from sqlalchemy.orm import Session
 from app.api.dependencies import get_db
 from app.core.config import settings
 from app.core.doc_registry import doc_registry
-from app.db.models import Organization, Signer
+from app.db.models import Document, Organization, Signer
+from app.domain.doc_schema_catalog import get_serialized_doc_schema
 from app.schemas.pdm import (
     OrganizationCreate,
     OrganizationUpdate,
@@ -18,6 +19,12 @@ from app.schemas.pdm import (
 )
 
 router = APIRouter()
+
+def _mark_active_docs_for_rebuild(db: Session) -> None:
+    """Помечает все активные документы к пересборке после изменения выпускающей организации или подписанта (А12)."""
+    for doc in db.scalars(select(Document).where(Document.deleted_at.is_(None))).all():
+        doc.needs_rebuild = True
+
 
 
 @router.get("/organizations", response_model=list[OrganizationOut])
@@ -66,6 +73,8 @@ def update_organization(org_id: int, payload: OrganizationUpdate, db: Session = 
 
     for k, v in updates.items():
         setattr(org, k, v)
+    if org.is_issuer:
+        _mark_active_docs_for_rebuild(db)
     db.commit()
     db.refresh(org)
     return org
@@ -100,6 +109,7 @@ def create_signer(payload: SignerCreate, db: Session = Depends(get_db)):
         _clear_default_signer(db, payload.organization_id, payload.role)
     signer = Signer(**payload.model_dump())
     db.add(signer)
+    _mark_active_docs_for_rebuild(db)
     db.commit()
     db.refresh(signer)
     return signer
@@ -119,6 +129,7 @@ def update_signer(signer_id: int, payload: SignerUpdate, db: Session = Depends(g
 
     for k, v in updates.items():
         setattr(signer, k, v)
+    _mark_active_docs_for_rebuild(db)
     db.commit()
     db.refresh(signer)
     return signer
@@ -130,6 +141,7 @@ def delete_signer(signer_id: int, db: Session = Depends(get_db)):
     if not signer:
         raise HTTPException(status_code=404, detail="Подписант не найден.")
     db.delete(signer)
+    _mark_active_docs_for_rebuild(db)
     db.commit()
     return {"deleted": True}
 
@@ -147,9 +159,11 @@ def _clear_default_signer(db: Session, org_id: int | None, role: str, exclude_id
 
 @router.get("/templates")
 def list_available_templates():
-    """Сканирует templates/ms_word/masters и signatures для выпадающих списков UI."""
+    """Сканирует signatures для выпадающих списков UI."""
     masters_dir = settings.TEMPLATES_DIR / "ms_word" / "masters"
-    sigs_dir = settings.TEMPLATES_DIR / "ms_word" / "signatures"
+    sig_dirs = [
+        settings.TEMPLATES_DIR / "signatures"
+    ]
 
     masters: set[str] = set()
     languages: set[str] = {"rus-eng", "rus", "eng"}
@@ -163,9 +177,13 @@ def list_available_templates():
             if len(parts) > 1:
                 languages.add(parts[1])
 
-    signatures = sorted(
-        f.name for f in sigs_dir.glob("*.png") if not f.name.startswith("~$")
-    ) if sigs_dir.exists() else []
+    sig_names: set[str] = set()
+    for sdir in sig_dirs:
+        if sdir.exists():
+            for f in sdir.glob("*.png"):
+                if not f.name.startswith("~$"):
+                    sig_names.add(f.name)
+    signatures = sorted(sig_names)
 
     return {
         "masters": sorted(masters) or ["base", "nikimt"],
@@ -187,3 +205,11 @@ def list_doc_types():
         }
         for s in doc_registry.all()
     ]
+
+@router.get("/doc-types/{doc_type}/schema")
+def get_doc_type_schema(doc_type: str):
+    """Возвращает декларативную схему разделов и пустой JSON-шаблон типа документа (А8, А15)."""
+    schema = get_serialized_doc_schema(doc_type)
+    if not schema:
+        raise HTTPException(status_code=404, detail=f"Схема для типа документа '{doc_type}' не найдена.")
+    return schema

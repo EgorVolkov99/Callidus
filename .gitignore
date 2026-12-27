@@ -41,7 +41,7 @@ workspace/*
 scripts/
 
 # Подписи
-templates/ms_word/signatures/*
+templates/signatures/*
 
 # Прочее
 TODO.md
