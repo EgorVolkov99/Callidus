@@ -99,7 +99,7 @@ class ProjectCreate(BaseModel):
     description: str = ""
     master_title: str | None = None
     language: str | None = None
-    render_backend: str = "word"
+    render_backend: str = "python_docx"
     plant_name_rus: str = ""
     plant_name_eng: str = ""
     designation_masks: dict[str, Any] = Field(default_factory=dict)
@@ -177,6 +177,7 @@ class EquipmentCreate(BaseModel):
     kd_designation: str = ""
     notes: str = ""
     default_specs: dict[str, Any] = Field(default_factory=dict)
+    ssot_data: dict[str, Any] = Field(default_factory=dict)
     manufacturer_id: int | None = None
     supplier_id: int | None = None
 
@@ -190,6 +191,7 @@ class EquipmentUpdate(BaseModel):
     kd_designation: str | None = None
     notes: str | None = None
     default_specs: dict[str, Any] | None = None
+    ssot_data: dict[str, Any] | None = None
     manufacturer_id: int | None = None
     supplier_id: int | None = None
 
@@ -204,6 +206,7 @@ class EquipmentOut(ORMModel):
     kd_designation: str
     notes: str
     default_specs: dict[str, Any]
+    ssot_data: dict[str, Any] = Field(default_factory=dict)
     created_at: datetime
     manufacturer_id: int | None
     supplier_id: int | None
@@ -216,23 +219,27 @@ class ProjectEquipmentCreate(BaseModel):
     equipment_id: int
     system_id: int | None = None
     kks_code: str = ""
+    serial_number: str = ""
     list_position: str = ""
     safety_class: str = ""
     seismic_category: str = ""
     pnae_group: str = ""
     climate_execution: str = ""
     extra_params: dict[str, Any] = Field(default_factory=dict)
+    ssot_overrides: dict[str, Any] = Field(default_factory=dict)
 
 
 class ProjectEquipmentUpdate(BaseModel):
     system_id: int | None = None
     kks_code: str | None = None
+    serial_number: str | None = None
     list_position: str | None = None
     safety_class: str | None = None
     seismic_category: str | None = None
     pnae_group: str | None = None
     climate_execution: str | None = None
     extra_params: dict[str, Any] | None = None
+    ssot_overrides: dict[str, Any] | None = None
 
 
 class ProjectEquipmentOut(ORMModel):
@@ -241,12 +248,14 @@ class ProjectEquipmentOut(ORMModel):
     equipment_id: int
     system_id: int | None
     kks_code: str
+    serial_number: str = ""
     list_position: str
     safety_class: str
     seismic_category: str
     pnae_group: str
     climate_execution: str
     extra_params: dict[str, Any]
+    ssot_overrides: dict[str, Any] = Field(default_factory=dict)
     equipment: EquipmentOut | None = None
     system: ProjectSystemOut | None = None
 
@@ -372,6 +381,11 @@ class DocumentVersionOut(ORMModel):
     revision_num: int
     status: str
     rendered_context_hash: str = ""
+    drift_status: str = "synced"
+    drift_reasons_json: list[dict[str, Any]] = Field(default_factory=list)
+    rendered_builder_backend: str = "docxtpl"
+    rendered_builder_version: str = "1.0.0"
+    ssot_sources_json: dict[str, Any] = Field(default_factory=dict)
     template_bundle_hash: str
     docx_path: str | None
     pdf_path: str | None

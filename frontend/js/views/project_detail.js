@@ -1,15 +1,32 @@
-import { $, $$, esc, fmtDate, buildSystemOptions, ICONS } from '../core/utils.js';
+import { $, $$, esc, fmtDate, ICONS } from '../core/utils.js';
 import { state, TASK_STATUS_LABELS, TASK_TYPE_LABELS } from '../core/state.js';
 import { api } from '../core/api/index.js';
 import { refreshTrashBadge } from '../core/bootstrap.js';
 import { toast } from '../components/toast.js';
-import { openModal, closeModal, openCascadeDeleteModal } from '../components/modal.js';
+import { openCascadeDeleteModal } from '../components/modal.js';
 import { mountGliders, activateTrackButton } from '../components/seg_glider.js';
 import { renderDataTable } from '../components/data_table.js';
-import { showProjectModal } from './projects_list.js';
-import { showEquipmentDetailModal, showImportEquipmentPackageModal } from './equipment_modal.js';
+import { renderDriftBadge } from '../components/ssot_modals.js';
+import { openQueueDrawer } from '../components/queue_drawer.js';
 import { renderProjectGraph } from '../components/project_graph.js';
+import {
+  showSystemModal,
+  showAddProjectEquipmentModal,
+  showEditProjectEquipmentModal,
+} from '../components/project_modals.js';
+import { showProjectModal } from './projects_list.js';
+import { showImportEquipmentPackageModal } from './equipment_modal.js';
 import { showCreateTaskModal } from './tasks_list.js';
+
+export { showSystemModal, showAddProjectEquipmentModal };
+
+function isDocOutdatedMutable(d) {
+  const v = d.current_version;
+  if (!v) return false;
+  const isImm = ['approved', 'superseded', 'annulled'].includes(v.status);
+  if (isImm) return false;
+  return v.drift_status === 'drifted' || Boolean(d.needs_rebuild);
+}
 
 export async function viewProjectDetail(root, projectId, initialTab = 'systems') {
   let currentTab = initialTab;
@@ -25,6 +42,7 @@ export async function viewProjectDetail(root, projectId, initialTab = 'systems')
   const issuer = state.organizations.find((o) => o.id === proj.issuing_org_id);
   const selectedPe = new Set();
   const selectedSys = new Set();
+  const outdatedMutableCount = docs.filter(isDocOutdatedMutable).length;
 
   root.innerHTML = `
     <div class="page-head">
@@ -89,9 +107,9 @@ export async function viewProjectDetail(root, projectId, initialTab = 'systems')
             systems,
             sysId,
             () => reloadTab('structure'),
-            sysId === null, // при добавлении на корень проекта не перехватывать системой по KKS
+            sysId === null,
           ),
-          onOpenEquipment: (eqId) => showEquipmentDetailModal(eqId, () => reloadTab('structure')),
+          onOpenEquipment: (eqId) => { location.hash = `#equipment/${eqId}`; },
           onDeleteProjectEquipment: (peIds) => openCascadeDeleteModal({
             entityType: 'project_equipment',
             ids: peIds,
@@ -139,7 +157,11 @@ export async function viewProjectDetail(root, projectId, initialTab = 'systems')
         },
         emptyText: 'В проекте нет оборудования.',
         columns: [
-          { label: 'KKS', cls: 'mono', render: (pe) => `<span style="font-weight:600;color:var(--brand-ember-text);">${esc(pe.kks_code || '—')}</span>` },
+          {
+            label: 'KKS / Зав. №', cls: 'mono', render: (pe) => `
+              <div style="font-weight:600;color:var(--brand-ember-text);">${esc(pe.kks_code || '—')}</div>
+              ${pe.serial_number ? `<div class="muted" style="font-size:11px;">Зав. № ${esc(pe.serial_number)}</div>` : ''}`,
+          },
           {
             label: 'Система / Подсистема', cls: 'mono', render: (pe) => {
               const sys = sysMap[pe.system_id];
@@ -149,14 +171,14 @@ export async function viewProjectDetail(root, projectId, initialTab = 'systems')
           },
           {
             label: 'Изделие / Обозначение', render: (pe) => `
-              <strong>${esc(pe.equipment?.name_rus || '')}</strong>
+              <a class="row-link" href="#equipment/${pe.equipment_id}">${esc(pe.equipment?.name_rus || '')}</a>
               <div class="muted" style="font-size:12px;">${esc([pe.equipment?.kd_designation, pe.equipment?.brand, pe.equipment?.model].filter(Boolean).join(' · '))}</div>`,
           },
           { label: 'Класс / Сейсм. / ПНАЭ', cls: 'mono muted', render: (pe) => `<span style="font-size:12px;">${esc([pe.safety_class, pe.seismic_category, pe.pnae_group].filter(Boolean).join(' / ') || '—')}</span>` },
           {
             label: '', cls: 'cell-actions', render: (pe) => `
               <div class="actions-row">
-                <button type="button" class="btn btn-sm btn-ghost btn-sym" data-edit-pe="${pe.id}" title="Изменить">${ICONS.EDIT}</button>
+                <button type="button" class="btn btn-sm btn-ghost btn-sym" data-edit-pe="${pe.id}" title="Изменить позицию">${ICONS.EDIT}</button>
                 <button type="button" class="btn btn-sm btn-danger btn-sym" data-rm-pe="${pe.id}" title="В корзину">${ICONS.DEL}</button>
               </div>`,
           },
@@ -301,6 +323,11 @@ export async function viewProjectDetail(root, projectId, initialTab = 'systems')
       renderDataTable(box, {
         rows: docs,
         toolbarLeftHtml: `<span class="micro-tag">ДОКУМЕНТОВ В ПРОЕКТЕ: ${docs.length}</span>`,
+        toolbarRightHtml: `
+          <button type="button" class="btn btn-sm btn-ember" id="btnProjRebuildOutdated" ${outdatedMutableCount ? '' : 'disabled'}
+            title="Поставить в очередь только устаревшие черновики (утверждённые версии по ГОСТ 2.051 не затрагиваются)">
+            ▶ Пересобрать устаревшие (${outdatedMutableCount})
+          </button>`,
         emptyText: 'Документов в проекте пока нет.',
         columns: [
           { label: 'Шифр', cls: 'mono', render: (d) => `<a class="row-link" href="#document/${d.id}">${esc(d.designation || `Документ #${d.id}`)}</a>` },
@@ -308,8 +335,38 @@ export async function viewProjectDetail(root, projectId, initialTab = 'systems')
           { label: 'Наименование', render: (d) => esc(d.title_rus) },
           { label: 'KKS', cls: 'mono muted', render: (d) => `<span style="font-size:12px;">${esc(d.kks_list.join(', ') || d.document_kks || '—')}</span>` },
           { label: 'Версия', cls: 'mono', render: (d) => `v${d.current_version?.version_num || 1}` },
-          { label: 'Статус', render: (d) => d.needs_rebuild ? `<span class="badge badge-warn">Пересобрать</span>` : `<span class="badge badge-ok">Актуален</span>` },
+          {
+            label: 'Актуальность', render: (d) => {
+              const v = d.current_version;
+              const isImm = Boolean(v && ['approved', 'superseded', 'annulled'].includes(v.status));
+              const dStatus = v?.drift_status && v.drift_status !== 'synced'
+                ? v.drift_status
+                : (d.needs_rebuild ? 'drifted' : 'synced');
+              return renderDriftBadge(dStatus, isImm);
+            },
+          },
         ],
+        onAfterRender(wrap) {
+          $('#btnProjRebuildOutdated', wrap)?.addEventListener('click', async () => {
+            try {
+              const r = await api.rebuildDriftedDocs({
+                project_id: projectId,
+                only_drifted: true,
+                exclude_immutable: true,
+              });
+              if (r.job_id) {
+                const imm = r.skipped_immutable_doc_ids?.length
+                  ? ` · Пропущено утверждённых: ${r.skipped_immutable_doc_ids.length}` : '';
+                const inc = r.skipped_incomplete_doc_ids?.length
+                  ? ` · Без шаблона/языка: ${r.skipped_incomplete_doc_ids.length}` : '';
+                toast(`Поставлено в пересборку: ${r.queued_count} (JOB #${r.job_id})${imm}${inc}`);
+                openQueueDrawer(r.job_id);
+              } else {
+                toast('Нет устаревших черновиков с заполненным шаблоном и языком', 'warn');
+              }
+            } catch (err) { toast(err.message, 'err'); }
+          });
+        },
       });
     }
   };
@@ -324,108 +381,4 @@ export async function viewProjectDetail(root, projectId, initialTab = 'systems')
   $('#pImpEqPkg', root).addEventListener('click', () => showImportEquipmentPackageModal(projectId, () => reloadTab('equipment')));
 
   renderTab(currentTab);
-}
-
-export function showSystemModal(projectId, existing, parentId, onDone) {
-  const s = existing || {};
-  openModal({
-    eyebrow: parentId ? 'ПОДСИСТЕМА' : 'СИСТЕМА ПРОЕКТА',
-    title: existing ? `Изменить ${s.code}` : (parentId ? 'Новая подсистема' : 'Новая система'),
-    html: `
-      <form id="frmSys" class="form-grid">
-        <div class="field"><label>Код *</label><input class="input mono" name="code" required value="${esc(s.code || '')}" placeholder="${parentId ? '00KPG73' : '00KPG'}" /></div>
-        <div class="field"><label>Здание (РУС)</label><input class="input" name="building_rus" value="${esc(s.building_rus || '')}" /></div>
-        <div class="field span-2"><label>Наименование (РУС) *</label><input class="input" name="name_rus" required value="${esc(s.name_rus || '')}" /></div>
-        <div class="field span-2"><label>Наименование (ENG)</label><input class="input" name="name_eng" value="${esc(s.name_eng || '')}" /></div>
-        <div class="field span-2"><label>Здание (ENG)</label><input class="input" name="building_eng" value="${esc(s.building_eng || '')}" /></div>
-        <div class="modal-foot span-2"><button type="button" class="btn btn-ghost" id="cSys">Отмена</button><button type="submit" class="btn btn-primary">Сохранить</button></div>
-      </form>`,
-    onMount(m) {
-      $('#cSys', m).addEventListener('click', closeModal);
-      $('#frmSys', m).addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const body = Object.fromEntries(new FormData(e.target).entries());
-        body.parent_id = parentId || null;
-        try {
-          if (existing) await api.updateProjectSystem(projectId, existing.id, body);
-          else await api.createProjectSystem(projectId, body);
-          closeModal(); toast('Сохранено'); onDone?.();
-        } catch (err) { toast(err.message, 'err'); }
-      });
-    },
-  });
-}
-
-export async function showAddProjectEquipmentModal(projectId, systems, presetSystemId, onDone, forceRoot = false) {
-  const catalog = await api.listEquipment();
-  openModal({
-    eyebrow: 'ПРИВЯЗКА ИЗДЕЛИЯ К ПРОЕКТУ (СПИСОК / ДИАПАЗОН KKS)',
-    title: 'Добавить оборудование в проект',
-    html: catalog.length ? `
-      <form id="frmAddPE" class="form-grid">
-        <div class="field span-2"><label>Изделие из каталога *</label>
-          <select class="select" name="equipment_id" required>
-            ${catalog.map((eq) => `<option value="${eq.id}">${esc(eq.name_rus)} · ${esc(eq.kd_designation || eq.model || eq.brand)}</option>`).join('')}
-          </select>
-        </div>
-        <div class="field span-2"><label>Уровень размещения (верхний уровень проекта или система/подсистема)</label>
-          <select class="select" name="system_id" id="selAddPeSys">${buildSystemOptions(systems, presetSystemId)}</select>
-          <label style="display:flex;align-items:center;gap:7px;margin-top:4px;text-transform:none;letter-spacing:0;font:400 12.5px var(--font-sans);color:var(--ink-muted);cursor:pointer;">
-            <input type="checkbox" name="auto_match_system" ${forceRoot ? '' : 'checked'} /> Автопривязка к системе по коду KKS (если выбран верхний уровень)
-          </label>
-        </div>
-        <div class="field span-2"><label>Код(ы) KKS</label><textarea class="textarea mono" name="kks_raw" style="min-height:66px;" placeholder="00KPG73AP011/012/021"></textarea></div>
-        <div class="field"><label>Класс безопасности</label><input class="input mono" name="safety_class" placeholder="2О" /></div>
-        <div class="field"><label>Сейсмостойкость</label><input class="input mono" name="seismic_category" placeholder="I" /></div>
-        <div class="field"><label>Группа ПНАЭ</label><input class="input mono" name="pnae_group" placeholder="B" /></div>
-        <div class="field"><label>Климатическое исполнение</label><input class="input" name="climate_execution" placeholder="Кат. 4 / Атм. II" /></div>
-        <div class="modal-foot span-2"><button type="button" class="btn btn-ghost" id="cPE">Отмена</button><button type="submit" class="btn btn-primary">${ICONS.ADD} Добавить</button></div>
-      </form>` : `<div class="empty-state">Каталог пуст. Создайте изделие в разделе «Оборудование».</div>`,
-    onMount(m) {
-      $('#cPE', m)?.addEventListener('click', closeModal);
-      $('#frmAddPE', m)?.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const fd = new FormData(e.target);
-        const raw = Object.fromEntries(fd.entries());
-        try {
-          const added = await api.addProjectEquipmentBatch(projectId, {
-            ...raw,
-            equipment_id: Number(raw.equipment_id),
-            system_id: raw.system_id ? Number(raw.system_id) : null,
-            auto_match_system: fd.has('auto_match_system'),
-          });
-          closeModal(); toast(`Добавлено позиций: ${added.length}`); onDone?.();
-        } catch (err) { toast(err.message, 'err'); }
-      });
-    },
-  });
-}
-
-function showEditProjectEquipmentModal(projectId, pe, systems, onDone) {
-  openModal({
-    eyebrow: `ПОЗИЦИЯ #${pe.id}`,
-    title: `Изменить позицию ${pe.kks_code || ''}`,
-    html: `
-      <form id="frmEditPE" class="form-grid">
-        <div class="field"><label>Код KKS</label><input class="input mono" name="kks_code" value="${esc(pe.kks_code)}" /></div>
-        <div class="field"><label>Система / Подсистема</label><select class="select" name="system_id">${buildSystemOptions(systems, pe.system_id)}</select></div>
-        <div class="field"><label>Класс безопасности</label><input class="input mono" name="safety_class" value="${esc(pe.safety_class)}" /></div>
-        <div class="field"><label>Сейсмостойкость</label><input class="input mono" name="seismic_category" value="${esc(pe.seismic_category)}" /></div>
-        <div class="field"><label>Группа ПНАЭ</label><input class="input mono" name="pnae_group" value="${esc(pe.pnae_group)}" /></div>
-        <div class="field"><label>Климатическое исполнение</label><input class="input" name="climate_execution" value="${esc(pe.climate_execution)}" /></div>
-        <div class="modal-foot span-2"><button type="button" class="btn btn-ghost" id="cEPE">Отмена</button><button type="submit" class="btn btn-primary">Сохранить</button></div>
-      </form>`,
-    onMount(m) {
-      $('#cEPE', m).addEventListener('click', closeModal);
-      $('#frmEditPE', m).addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const raw = Object.fromEntries(new FormData(e.target).entries());
-        raw.system_id = raw.system_id ? Number(raw.system_id) : null;
-        try {
-          await api.updateProjectEquipment(projectId, pe.id, raw);
-          closeModal(); toast('Позиция обновлена'); onDone?.();
-        } catch (err) { toast(err.message, 'err'); }
-      });
-    },
-  });
 }

@@ -37,6 +37,7 @@ class Equipment(Base, TimestampMixin, SoftDeleteMixin):
     image_path: Mapped[str | None] = mapped_column(String(500), nullable=True)
     notes: Mapped[str] = mapped_column(Text, default="")
     default_specs: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict, nullable=False)
+    ssot_data: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict, nullable=False)
 
     project_usages: Mapped[list["ProjectEquipment"]] = relationship(
         back_populates="equipment", cascade="all, delete-orphan"
@@ -65,12 +66,14 @@ class ProjectEquipment(Base, TimestampMixin, SoftDeleteMixin):
     )
 
     kks_code: Mapped[str] = mapped_column(String(128), index=True, default="")
+    serial_number: Mapped[str] = mapped_column(String(128), default="", nullable=False)
     list_position: Mapped[str] = mapped_column(String(64), default="")
     safety_class: Mapped[str] = mapped_column(String(32), default="")
     seismic_category: Mapped[str] = mapped_column(String(32), default="")
     pnae_group: Mapped[str] = mapped_column(String(32), default="")
     climate_execution: Mapped[str] = mapped_column(String(128), default="")
     extra_params: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict, nullable=False)
+    ssot_overrides: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict, nullable=False)
 
     project: Mapped["Project"] = relationship(back_populates="equipment_items")
     equipment: Mapped["Equipment"] = relationship(back_populates="project_usages")

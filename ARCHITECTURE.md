@@ -46,8 +46,16 @@ app/
 │   │   ├── repair_schemas.py                # ~260 стр. ТК/ТС, ТОиР, КТТД, РК/РС
 │   │   ├── repair_lists_schemas.py          # ~160 стр. ВРК/ВРС, ЗИК/ЗИС, ЗК/ЗС, МК/МС
 │   │   └── operational_schemas.py           # ~260 стр. ПС, РЭ, ВЭ
-│   ├── context_policy.py                    # ~140 стр. Наследование (Doc -> Task -> Project -> None), упрощение систем для титульника
-│   ├── context_hasher.py                    # ~70 стр.  Канонический SHA-256 контекста (инвалидация PDF на DRAFT)
+│   ├── context_policy.py                    # ~220 стр. Наследование (Doc -> Task -> Project -> None), упрощение систем для титульника (LCA)
+│   ├── context_hasher.py                    # ~35 стр.  Фасад хэширования (делегирует в ssot_hasher) + is_version_pdf_stale
+│   ├── ssot_policy.py                       # ~140 стр. Политика владения полями (SSOT_LOCKED / INHERITED_OVERRIDABLE / DOCUMENT_SCOPED) и матрица ролей подписантов
+│   ├── ssot_hasher.py                       # ~165 стр. Канонический SHA-256 контекста (нормализация типов, фильтрация неактивных ролей, builder_backend/version)
+│   ├── ssot_diff.py                         # ~115 стр. Канонический compute_drift_diff и classify_drift_status без волатильного шума
+│   ├── ssot_graph.py                        # ~160 стр. Граф зависимостей документов (BFS downstream impact, защита от циклов, слияние дрифта)
+│   ├── ssot_resolver.py                     # ~360 стр. Чистый резолвер SSOT, блокировка SSOT_LOCKED, проекция модулей изделия, предрендер-аудит
+│   ├── equipment_schema_catalog.py          # ~215 стр. Каталог 6 кросс-документных модулей изделия (identity, technical_data, materials, spare_parts, repair_materials, tools)
+│   ├── equipment_importer.py                # ~290 стр. Автораспознавание и извлечение 6 общих модулей из JSON карточки изделия, ПС, РЭ, ЗИК, МК, ЗК
+│   ├── equipment_projector.py               # ~195 стр. Неразрушающая проекция общих модулей изделия в пустые разделы ПС, РЭ, ЗИК, МК
 │   ├── json_search.py                       # ~180 стр. Рекурсивный поиск/замена по JSON (RegEx, регистр, путь, diff)
 │   ├── kks_parser.py                        # ~50 стр.  Парсер списков и диапазонов KKS
 │   └── notebook_prompts.py                  # ~120 стр. Сборка компактного промпта для NotebookLM
@@ -78,9 +86,16 @@ app/
 │   ├── trash_service.py                     # ~240 стр. Универсальная корзина: Project, System, Equipment, Task, Document, Version + каскад/отвязка
 │   ├── project_service.py                   # ~220 стр. CRUD проектов, систем, граф структуры проекта (nodes + edges)
 │   ├── equipment_service.py                 # ~180 стр. Каталог, привязка к любому уровню проекта, массовое удаление
+│   ├── equipment_ssot_service.py            # ~145 стр. Предпросмотр/применение JSON-импорта модулей изделия и промпт NotebookLM
 │   ├── task_service.py                      # ~220 стр. Задачи, матрица комплектности, массовые операции
 │   ├── document_service.py                  # ~250 стр. Документы, пустой шаблон JSON, удаление версий, распространение на изделия
-│   ├── context_assembler.py                 # ~320 стр. Сборка контекста (делегирует policy и unit-логику в domain)
+│   ├── context_assembler.py                 # ~380 стр. Сборка контекста через SsotContextResolver (ResolutionReportDTO + обратная совместимость)
+│   ├── context_unit_builder.py              # ~290 стр. Сборка блока unit из Equipment/ProjectEquipment (вкл. ssot_data, ssot_overrides, serial_number)
+│   ├── ssot_service.py                      # ~275 стр. Оркестрация SSOT: resolution-report, dry-run drift-diff, CRUD переопределений с защитой ГОСТ 2.051
+│   ├── ssot_invalidation_core.py            # ~230 стр. Ядро применения дрифта (ГОСТ 2.051), проверка циклов, downstream-распространение
+│   ├── ssot_invalidation_service.py         # ~235 стр. Точечная инвалидация по Equipment/ProjectEquipment/Organization/Signer/DocumentLink
+│   ├── ssot_impact_service.py               # ~165 стр. Матрица влияния изделия (#equipment/{id}) и безопасный отбор целей rebuild-drifted
+│   ├── ssot_backfill.py                     # ~80 стр.  Миграционный бэкфилл legacy needs_rebuild -> drift_status с режимом --dry-run
 │   ├── preview_service.py                   # ~280 стр. Предпросмотр с json_path, валидация Pydantic, привязка к doc_schema_catalog
 │   ├── registry_sync_service.py             # ~180 стр. Реактивное автообновление ВРК и ВЭ (DRAFT на месте / новая версия для остальных)
 │   ├── vrk_service.py                       # ~160 стр. Формирование строк ВРК и список кандидатов
@@ -99,6 +114,7 @@ app/
     ├── equipment.py                         # ~160 стр. Оборудование, фото, применяемость, bulk-delete
     ├── tasks.py                             # ~240 стр. Задачи, матрица, серия ПС, bulk-delete
     ├── docs.py                              # ~260 стр. Документы, версии (вкл. DELETE), распространение на изделия, предпросмотр
+    ├── ssot.py                              # ~225 стр. Тонкий SSOT-роутер: resolution-report, drift-diff, overrides, impact-матрица, rebuild-drifted
     ├── jobs.py                              # ~90 стр.  Очередь генерации + очистка (DELETE /api/jobs)
     ├── search.py                            # ~80 стр.  Глобальный поиск и замена по JSON + Undo
     ├── trash.py                             # ~120 стр. Универсальная корзина (все типы сущностей + оценка каскада)
@@ -106,10 +122,18 @@ app/
     └── quality.py                           # ~260 стр. Линтер, замечания, ИИ/УЛ
 
 engine/
-├── pipeline.py                              # ~45 стр.  Пайплайн сборки
+├── pipeline.py                              # ~90 стр.  Пайплайн сборки (роутинг docxtpl / python_docx + resolve_word_builder_spec)
 ├── builders/
 │   ├── jinja_env.py                         # ~30 стр.
-│   ├── modular_builder.py                   # ~350 стр. (декомпозировать хелперы слияния секций в section_merger.py)
+│   ├── modular_builder.py                   # ~350 стр. Legacy docxtpl-сборщик (сохраняется для обратной совместимости)
+│   ├── ooxml_utils.py                       # ~285 стр. OOXML-утилиты python-docx, поля Word, PNG-подписи и валидатор целостности validate_docx_ooxml
+│   ├── eskd_stamps.py                       # ~275 стр. Чистые табличные титульник, колонтитулы ГОСТ 2.104 Форма 2а и лист изменений ГОСТ 2.503
+│   ├── style_profiles.py                    # ~275 стр. Типографские профили base/nikimt (Title0, Ttile1, Title2, Point, Tablecaption, точный ЛРИ 9/10 кол.)
+│   ├── pydocx_prose.py                      # ~240 стр. Заголовки по стилям мастера, подписи таблиц и 2-колоночный текст 92+92 мм с разделителем
+│   ├── pydocx_tables.py                     # ~285 стр. Таблицы ГОСТ (F2F2F2/E0E0E0 + двойная линия под шапкой, повторение шапки, неразрывность строк)
+│   ├── header_signatures.py                 # ~180 стр. Вставка PNG-подписей в Форму 2 колонтитулов как sibling <w:drawing> (без вложенности)
+│   ├── master_template_engine.py            # ~270 стр. Рендерер реальных мастер-шаблонов (base_*/nikimt_*) на чистом python-docx + Jinja2
+│   ├── python_docx_builder.py               # ~300 стр. Программный сборщик DOCX (v2.2.0) поверх мастер-шаблонов ГОСТ 2.104 + doc_schema_catalog
 │   ├── section_merger.py                    # ~220 стр. Склейка DOCX-секций, колонтитулы, нумерация
 │   └── table_factory/                       # Декомпозиция 903-стр. table_factory.py
 │       ├── __init__.py                      # ~40 стр.  Фасад TableFactory (обратная совместимость импортов!)
@@ -176,7 +200,8 @@ frontend/
         ├── projects_list.js                 # ~210 стр. Проекты (плитки/список, плитка ✚, массовое удаление)
         ├── project_detail.js                # ~280 стр. Карточка проекта (Граф | Оборудование | Системы | Задачи | Документы)
         ├── equipment_list.js                # ~220 стр. Оборудование (плитки/список, колонка «Обозначение», массовое удаление)
-        ├── equipment_modal.js               # ~180 стр. Карточка изделия, фото, применяемость, редактирование
+        ├── equipment_detail.js              # ~345 стр. Полноценная страница #equipment/{id}: 6 общих блоков, Monaco JSON, документы и применяемость
+        ├── equipment_modal.js               # ~190 стр. Быстрое создание/редактирование реквизитов изделия и импорт комплекта
         ├── tasks_list.js                    # ~190 стр. Задачи (список, строка ✚, массовое удаление, «✓ Все» в создании)
         ├── task_matrix.js                   # ~320 стр. Матрица комплектности (sticky-колонка, скролл, пресеты 9/12 типов)
         ├── documents_list.js                # ~210 стр. Реестр документов (массовое удаление, массовая генерация)
@@ -290,6 +315,66 @@ $$	ext{EffectiveValue} = 	ext{GenerationOverride} \;	riangleright\; 	ext{Documen
 * **Медиафайлы (`media_service.py`):**
   - Исправление критической ошибки `from fastapi import Path` → `from pathlib import Path` (перенос всей логики аплоада из роутеров в `media_service.py`);
   - Проверка расширения, MIME-типа и лимита размера (10 МБ), очистка старых файлов `cover.*` / `photo.*`, отдача с `Cache-Control: public, max-age=31536000, immutable` и версионированным URL `?v=<sha8>`.
+
+
+### 3.9. Архитектура «Единого источника истины» (SSOT, Этапы 0–2)
+
+1. **Политика владения полями (`app/domain/ssot_policy.py`):**
+   - `SSOT_LOCKED` (`unit.product_name_*`, `unit.kks_code`, `unit.kd_designation_*`, `unit.serial_number`, `company.company_*`, `company.okpd_code`) — изменяются только в источнике истины (`Equipment`, `ProjectEquipment`, `Organization`); попытки локальной перезаписи в `DocumentVersionOverride` отклоняются (`HTTP 409`), а конфликтующие значения в `user_content_json` блокируются резолвером с фиксацией в `blocked_overrides`.
+   - `INHERITED_OVERRIDABLE` (`unit.specifications`, `unit.materials`, `unit.welds`, `unit.valves`, `unit.delivery_set`, `company.designer/inspector/norm_control/approver_*`) — допускают локальный `DocumentVersionOverride` с обязательными `reason` и `author`.
+   - `DOCUMENT_SCOPED` (`metadata.*`, `signing_dates.*`, разделы контента) — редактируются свободно на изменяемых версиях (`DRAFT` / `IN_REVIEW`).
+2. **Схема БД и версионность (миграция `c3d4e5f6a7b8_stage1_ssot_schema.py`):**
+   - `equipment.ssot_data`, `project_equipment.serial_number`, `project_equipment.ssot_overrides`;
+   - `document_equipment.role` (`primary` / `analog` / `component`), `document_links.sync_policy` + запрет петель `ck_doc_link_no_self_loop`;
+   - `document_versions`: `signing_dates`, `drift_status` (`synced` / `soft_drift` / `drifted`), `drift_reasons_json`, `rendered_builder_backend`, `rendered_builder_version`, `ssot_sources_json`;
+   - новая таблица `document_version_overrides` (`version_id`, `field_path`, `value_json`, `reason`, `author`, `approved_by`, `is_active`).
+3. **Резолвер, `dry_run_diff` и API (`ssot_resolver.py`, `ssot_diff.py`, `ssot_service.py`, `app/api/routers/ssot.py`):**
+   - `ContextAssembler.build_resolution_report(...)` возвращает `ResolutionReportDTO` с картой источников `sources_used`, применёнными и заблокированными переопределениями, каноническим `context_hash` и предрендер-предупреждениями (интегрированными в `linter_service.py`).
+   - `GET /api/docs/{id}/versions/{vid}/drift-diff` вычисляет точный diff между `resolved_snapshot_json` и актуальным SSOT-контекстом без волатильного шума и неактивных ролей подписантов.
+   - `GET/PUT/DELETE /api/docs/{id}/versions/{vid}/overrides` управляют локальными переопределениями с жёсткой проверкой ГОСТ 2.051 (`APPROVED`/`SUPERSEDED`/`ANNULLED` возвращают `HTTP 409`).
+
+
+### 3.10. Точечная инвалидация, граф зависимостей и фиксация в воркере (SSOT, Этап 3)
+
+1. **Граф зависимостей (`app/domain/ssot_graph.py`):**
+   - Конвенция направления рёбер `DocumentLink`: `source_doc_id --[link_type]--> target_doc_id` означает «`source_doc_id` зависит от / ссылается на `target_doc_id`» (единообразно с `Document.outgoing_links` в `docs.py`).
+   - При изменении `target_doc_id` BFS-обход (`collect_downstream_impacts`) помечает зависимые `source_doc_id`:
+     * `derived_from` / `sync_policy="strict"` → `DRIFTED` (`upstream_doc_updated`);
+     * `references` / `supplements` / `sync_policy="soft"` → `SOFT_DRIFT` (`referenced_doc_updated`);
+     * `sync_policy="manual"` → пропускается.
+   - `detect_dependency_cycle` предотвращает создание петель и циклов зависимостей.
+2. **Целевая инвалидация без «широкого радиуса поражения» (`ssot_invalidation_core.py`, `ssot_invalidation_service.py`):**
+   - `PATCH /api/equipment/{id}` → `invalidate_for_equipment`: помечает только документы, привязанные через активные `ProjectEquipment`, и распространяет дрифт вниз по `DocumentLink`.
+   - `PATCH /api/organizations/{id}` → `invalidate_for_organization`: помечает только документы, где организация выступает эффективным `issuer`, либо привязанные к её `Equipment` как `manufacturer` / `supplier`.
+   - `POST/PATCH/DELETE /api/signers` → `invalidate_for_signer`: учитывает матрицу ролей `DOC_TYPE_SIGNER_MATRIX` (плюс fallback `inspector → norm_control`), эффективную организацию документа и флаг `is_default_for_role` (не трогает неактивные типы, чужие организации и недефолтных подписантов).
+3. **Матрица влияния, защита ГОСТ 2.051 и финализация в `workers/generation_worker.py`:**
+   - `app/services/ssot_impact_service.py` обслуживает `GET /api/ssot/equipment/{id}/impact` и `POST /api/ssot/rebuild-drifted` (`only_drifted=True`, `exclude_immutable=True`).
+   - Утверждённые/неизменяемые текущие версии (`APPROVED` / `SUPERSEDED` / `ANNULLED`) при дрифте получают пометку `requires_new_revision=True`, не перезаписываются на месте и пропускаются при пакетной пересборке.
+   - Воркер собирает контекст через `ContextAssembler.build_resolution_report`, сохраняет `DOCX` и `docx_sha256` до запуска Word COM (защита артефакта при сбоях COM), а после успешного COM сбрасывает `drift_status = SYNCED`, фиксирует `rendered_builder_backend/version` и `ssot_sources_json`, и запускает downstream-инвалидацию.
+
+
+### 3.11. UI-слой SSOT: матрица влияния, diff-аудит и переопределения (SSOT, Этап 4)
+
+1. **API-клиент (`frontend/js/core/api/ssot.js`, реэкспорт в `api/index.js`):**
+   - Подключает все эндпоинты `app/api/routers/ssot.py`: `getResolutionReport`, `getDriftDiff`, `listVersionOverrides`, `upsertVersionOverride`, `deleteVersionOverride`, `getEquipmentImpact`, `propagateDocumentDrift`, `checkDocumentLinkCycle`, `rebuildDriftedDocs`.
+2. **Карточка изделия (`frontend/js/views/equipment_modal.js`):**
+   - Отображает **SSOT-матрицу связанных документов** (`total`, `drifted`, `soft_drifted`, `immutable_drifted`), кнопку просмотра `Diff` по каждому документу и кнопку **`▶ Пересобрать устаревшие`** (`POST /api/ssot/rebuild-drifted` с `only_drifted=True, exclude_immutable=True`) с мгновенным открытием `QueueDrawer`.
+   - Форма редактирования изделия включает валидируемое JSON-поле канонических `ssot_data` (`specifications`, `materials`, `welds`, `valves`, `delivery_set`).
+3. **Карточка документа (`document_detail.js`, `doc_editor_tabs.js`, `doc_meta_sidebar.js`, `ssot_modals.js`, `doc_spread_modal.js`):**
+   - Декомпозирована с 781 строки на модули по 145–305 строк без потери функциональности.
+   - Показывает верхний баннер дрифта/заблокированных SSOT-правок, блок **«SSOT и переопределения»** (статус, билдер, хэш, источники, активные overrides, кнопка `Diff`, кнопка `Overrides` с быстрым сбросом *«✖ К SSOT»*), а также бейджи `SSOT` / `Override` на наследуемых реквизитах и защиту утверждённых версий по ГОСТ 2.051 (предлагает создать `v(N+1)` в статусе `DRAFT`).
+
+
+### 3.12. Программный сборщик `python-docx` и стыковка с эталонными данными (Этап 5)
+
+1. **Два движка сборки в `engine/pipeline.py`:**
+   - **Зафиксированный стандартный движок:** `PythonDocxBuilder v2.2.0` (`"python_docx"`, `"2.2.0"`) используется по умолчанию для всех проектов (`render_backend = "python_docx"` / `"word"` / `None`), без выбора движка в UI.
+   - Legacy-сборщик `ModularDocxBuilder` (`"docxtpl"`, `"1.0.0"`) доступен только при явном указании `render_backend = "docxtpl"` / `"legacy"`.
+2. **Нулевые риски `wdFileCorrupted` (`ooxml_utils.py`, `eskd_stamps.py`, `pydocx_tables.py`, `python_docx_builder.py`):**
+   - Титульный лист, блок утверждения с PNG-подписями, колонтитулы ГОСТ 2.104 (Форма 2а с полями `PAGE`/`NUMPAGES`) и лист регистрации изменений (ГОСТ 2.503) строятся на чистых таблицах `python-docx` без `mc:AlternateContent`, VML и текстовых полей.
+   - После каждого `doc.save()` автоматически выполняется `ensure_unique_drawing_ids()` и `validate_docx_ooxml()` (проверяет отсутствие вложенных `<w:drawing>`, отсутствие `<w:drawing>` внутри `<mc:Fallback>`, валидность всех `r:embed` и уникальность `docPr/@id` / `cNvPr/@id`).
+3. **Интеграция с хэшем и воркером:**
+   - `LocalGenerationWorker` определяет целевой движок по `project.render_backend`, передаёт `(builder_backend, builder_version)` в `ContextAssembler.build_resolution_report(...)` и `DocumentPipeline.build_word(...)`, а `ssot_service.compute_version_drift_diff` автоматически фиксирует смену билдера (`builder_changed = True`) при переключении проекта с `word` на `python_docx`.
 
 ---
 

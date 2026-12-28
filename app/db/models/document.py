@@ -4,12 +4,15 @@ from enum import StrEnum
 from typing import TYPE_CHECKING, Any
 from sqlalchemy import (
     String,
+    Text,
     Integer,
     Boolean,
     ForeignKey,
     JSON,
     UniqueConstraint,
+    CheckConstraint,
 )
+
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base, TimestampMixin, SoftDeleteMixin
@@ -28,6 +31,39 @@ class DocVersionStatus(StrEnum):
     APPROVED = "approved"
     SUPERSEDED = "superseded"
     ANNULLED = "annulled"
+
+    @property
+    def is_immutable(self) -> bool:
+        return self in {
+            DocVersionStatus.APPROVED,
+            DocVersionStatus.SUPERSEDED,
+            DocVersionStatus.ANNULLED,
+        }
+
+
+class EquipmentLinkRole(StrEnum):
+    PRIMARY = "primary"
+    ANALOG = "analog"
+    COMPONENT = "component"
+
+
+class DocumentLinkType(StrEnum):
+    REFERENCES = "references"
+    DERIVED_FROM = "derived_from"
+    SUPPLEMENTS = "supplements"
+
+
+class LinkSyncPolicy(StrEnum):
+    STRICT = "strict"
+    SOFT = "soft"
+    MANUAL = "manual"
+
+
+class DriftStatus(StrEnum):
+    SYNCED = "synced"
+    SOFT_DRIFT = "soft_drift"
+    DRIFTED = "drifted"
+
 
 
 class Document(Base, TimestampMixin, SoftDeleteMixin):
@@ -116,6 +152,9 @@ class DocumentEquipment(Base):
         ForeignKey("project_equipment.id", ondelete="CASCADE"), index=True, nullable=False
     )
     sort_order: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    role: Mapped[str] = mapped_column(
+        String(32), default=EquipmentLinkRole.PRIMARY, nullable=False
+    )
 
     document: Mapped["Document"] = relationship(back_populates="equipment_links")
     project_equipment: Mapped["ProjectEquipment"] = relationship(back_populates="document_links")
@@ -126,6 +165,7 @@ class DocumentLink(Base):
     __tablename__ = "document_links"
     __table_args__ = (
         UniqueConstraint("source_doc_id", "target_doc_id", "link_type", name="uq_doc_link"),
+        CheckConstraint("source_doc_id != target_doc_id", name="ck_doc_link_no_self_loop"),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
@@ -136,6 +176,9 @@ class DocumentLink(Base):
         ForeignKey("documents.id", ondelete="CASCADE"), index=True, nullable=False
     )
     link_type: Mapped[str] = mapped_column(String(64), default="references")
+    sync_policy: Mapped[str] = mapped_column(
+        String(32), default=LinkSyncPolicy.SOFT, nullable=False
+    )
 
     source_document: Mapped["Document"] = relationship(
         back_populates="outgoing_links", foreign_keys=[source_doc_id]
@@ -166,6 +209,21 @@ class DocumentVersion(Base, TimestampMixin, SoftDeleteMixin):
 
     # Хэш контекста на момент последней сборки DOCX/PDF (инвалидация PDF на DRAFT)
     rendered_context_hash: Mapped[str] = mapped_column(String(64), default="", nullable=False)
+    drift_status: Mapped[str] = mapped_column(
+        String(32), default=DriftStatus.SYNCED, index=True, nullable=False
+    )
+    drift_reasons_json: Mapped[list[dict[str, Any]]] = mapped_column(
+        JSON, default=list, nullable=False
+    )
+    rendered_builder_backend: Mapped[str] = mapped_column(
+        String(32), default="docxtpl", nullable=False
+    )
+    rendered_builder_version: Mapped[str] = mapped_column(
+        String(32), default="1.0.0", nullable=False
+    )
+    ssot_sources_json: Mapped[dict[str, Any]] = mapped_column(
+        JSON, default=dict, nullable=False
+    )
     template_bundle_hash: Mapped[str] = mapped_column(String(64), default="")
     docx_path: Mapped[str | None] = mapped_column(String(500), nullable=True)
     pdf_path: Mapped[str | None] = mapped_column(String(500), nullable=True)
@@ -184,3 +242,28 @@ class DocumentVersion(Base, TimestampMixin, SoftDeleteMixin):
         back_populates="versions", foreign_keys=[document_id]
     )
     change_order: Mapped["ChangeOrder | None"] = relationship(back_populates="versions")
+
+    overrides: Mapped[list["DocumentVersionOverride"]] = relationship(
+        back_populates="version", cascade="all, delete-orphan"
+    )
+
+
+class DocumentVersionOverride(Base, TimestampMixin):
+    """Аудируемое локальное переопределение наследуемого поля в конкретной версии."""
+    __tablename__ = "document_version_overrides"
+    __table_args__ = (
+        UniqueConstraint("version_id", "field_path", name="uq_doc_ver_override_path"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    version_id: Mapped[int] = mapped_column(
+        ForeignKey("document_versions.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    field_path: Mapped[str] = mapped_column(String(255), nullable=False)
+    value_json: Mapped[Any] = mapped_column(JSON, nullable=True)
+    reason: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    author: Mapped[str] = mapped_column(String(128), default="", nullable=False)
+    approved_by: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+
+    version: Mapped["DocumentVersion"] = relationship(back_populates="overrides")

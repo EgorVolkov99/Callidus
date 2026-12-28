@@ -6,9 +6,24 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.api.dependencies import get_db
 from app.core.config import settings
-from app.db.models import Equipment, ProjectEquipment, DocumentEquipment, Document
+from app.db.models import Equipment, ProjectEquipment, DocumentEquipment
 from app.schemas.pdm import EquipmentCreate, EquipmentUpdate, EquipmentOut, BulkDeleteIn
 from app.services.media_service import save_image_file, resolve_stored_media
+from app.schemas.equipment_modules import (
+    EquipmentImportApplyIn,
+    EquipmentImportApplyOut,
+    EquipmentImportPreviewIn,
+    EquipmentImportPreviewOut,
+    EquipmentNotebookPromptOut,
+)
+from app.services.equipment_ssot_service import (
+    EquipmentNotFoundError,
+    apply_equipment_json_import,
+    build_equipment_notebook_prompt,
+    get_schema_payload,
+    preview_equipment_json_import,
+)
+from app.services.ssot_invalidation_service import invalidate_for_equipment
 from app.services.trash_service import (
     EntityType,
     TrashNotFoundError,
@@ -62,6 +77,13 @@ def bulk_delete_equipment(payload: BulkDeleteIn, db: Session = Depends(get_db)):
         raise HTTPException(status_code=400, detail=str(exc))
 
 
+
+@router.get("/schema")
+def get_equipment_modules_schema():
+    """Возвращает каталог общих (кросс-документных) модулей карточки изделия."""
+    return get_schema_payload()
+
+
 @router.get("/{equipment_id}", response_model=EquipmentOut)
 def get_equipment(equipment_id: int, db: Session = Depends(get_db)):
     eq = db.get(Equipment, equipment_id)
@@ -76,18 +98,12 @@ def update_equipment(equipment_id: int, payload: EquipmentUpdate, db: Session = 
     if not eq:
         raise HTTPException(status_code=404, detail="Изделие не найдено.")
 
-    for k, v in payload.model_dump(exclude_unset=True).items():
+    updates = payload.model_dump(exclude_unset=True)
+    for k, v in updates.items():
         setattr(eq, k, v)
 
-    affected_docs = db.scalars(
-        select(Document)
-        .join(DocumentEquipment, DocumentEquipment.document_id == Document.id)
-        .join(ProjectEquipment, ProjectEquipment.id == DocumentEquipment.project_equipment_id)
-        .where(ProjectEquipment.equipment_id == equipment_id, Document.deleted_at.is_(None))
-    ).all()
-    for doc in affected_docs:
-        doc.needs_rebuild = True
-
+    db.flush()
+    invalidate_for_equipment(db, equipment_id, changed_fields=list(updates.keys()))
     db.commit()
     db.refresh(eq)
     return eq
@@ -177,3 +193,42 @@ def get_equipment_image(equipment_id: int, db: Session = Depends(get_db)):
     eq = db.get(Equipment, equipment_id)
     rel_path = eq.image_path if eq else None
     return resolve_stored_media(rel_path, not_found_detail="Изображение не загружено.")
+
+
+@router.post("/{equipment_id}/import-preview", response_model=EquipmentImportPreviewOut)
+def api_preview_equipment_import(
+    equipment_id: int,
+    body: EquipmentImportPreviewIn,
+    db: Session = Depends(get_db),
+):
+    """Распознаёт формат JSON (карточка изделия, ПС, РЭ, ЗИК, МК, ЗК) и возвращает список найденных общих модулей."""
+    try:
+        return preview_equipment_json_import(db, equipment_id, body.payload)
+    except EquipmentNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.post("/{equipment_id}/import-apply", response_model=EquipmentImportApplyOut)
+def api_apply_equipment_import(
+    equipment_id: int,
+    body: EquipmentImportApplyIn,
+    db: Session = Depends(get_db),
+):
+    """Импортирует выбранные общие модули в карточку изделия и помечает связанные документы."""
+    try:
+        return apply_equipment_json_import(db, equipment_id, body)
+    except EquipmentNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.get("/{equipment_id}/notebook-prompt", response_model=EquipmentNotebookPromptOut)
+def api_equipment_notebook_prompt(equipment_id: int, db: Session = Depends(get_db)):
+    """Генерирует компактный промпт NotebookLM для заполнения 6 общих модулей изделия."""
+    try:
+        return build_equipment_notebook_prompt(db, equipment_id)
+    except EquipmentNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc

@@ -15,6 +15,7 @@ import { viewDashboard } from './views/dashboard.js';
 import { viewProjects } from './views/projects_list.js';
 import { viewProjectDetail } from './views/project_detail.js';
 import { viewEquipment } from './views/equipment_list.js';
+import { viewEquipmentDetail } from './views/equipment_detail.js';
 import { viewTasks } from './views/tasks_list.js';
 import { viewTaskMatrix } from './views/task_matrix.js';
 import { viewDocuments } from './views/documents_list.js';
@@ -49,6 +50,9 @@ registerRoutes(async (root, seg, id, rest = []) => {
     setActiveNav('projects'); await viewProjects(root);
   } else if (seg === 'project' && id) {
     setActiveNav('projects'); await viewProjectDetail(root, id);
+  } else if (seg === 'equipment' && id) {
+    const tabArg = rest[0] && ['blocks', 'json', 'docs'].includes(rest[0]) ? rest[0] : 'blocks';
+    setActiveNav('equipment'); await viewEquipmentDetail(root, id, tabArg);
   } else if (seg === 'equipment') {
     setActiveNav('equipment'); await viewEquipment(root);
   } else if (seg === 'tasks') {

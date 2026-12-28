@@ -11,6 +11,7 @@ from app.core.config import settings
 from app.core.logger import logger
 from app.core.database import SessionLocal
 from app.api.routers.trash import purge_expired_trash
+from app.api.routers import ssot
 from app.api.dependencies import get_worker
 from app.services.job_service import cleanup_jobs_on_lifecycle
 from app.api.routers import (
@@ -81,6 +82,7 @@ app.include_router(docs_router.router, prefix="/api", tags=["Documents"])
 app.include_router(directories_router.router, prefix="/api/directories", tags=["Directories"])
 app.include_router(trash_router.router, prefix="/api/trash", tags=["Trash"])
 app.include_router(quality_router.router, prefix="/api", tags=["Quality, Remarks & ESKD"])
+app.include_router(ssot.router, prefix="/api", tags=["ssot"])
 
 # Раздача статических файлов фронтенда (JS/CSS/vendor)
 if settings.FRONTEND_DIR.exists():

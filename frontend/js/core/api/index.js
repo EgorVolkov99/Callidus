@@ -5,6 +5,7 @@ import { documentsApi } from './documents.js';
 import { trashApi } from './trash.js';
 import { searchApi } from './search.js';
 import { qualityApi } from './quality.js';
+import { ssotApi } from './ssot.js';
 
 export const api = {
   ...qualityApi,
@@ -14,4 +15,5 @@ export const api = {
   ...documentsApi,
   ...trashApi,
   ...searchApi,
+  ...ssotApi,
 };

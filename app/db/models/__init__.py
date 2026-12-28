@@ -7,6 +7,11 @@ from app.db.models.document import (
     DocumentEquipment,
     DocumentLink,
     DocumentVersion,
+    DocumentVersionOverride,
+    EquipmentLinkRole,
+    DocumentLinkType,
+    LinkSyncPolicy,
+    LinkSyncPolicy
 )
 from app.db.models.task import TaskStatus, TaskType, Task, TaskEquipment, TaskDocument
 from app.db.models.change import (

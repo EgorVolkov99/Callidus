@@ -5,13 +5,16 @@ import threading
 import traceback
 import uuid
 import zipfile
+from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from app.core.config import settings
-from app.core.logger import logger
 from app.core.database import SessionLocal
+from app.core.logger import logger
 from app.db.models import (
     Document,
     DocumentVersion,
@@ -19,22 +22,41 @@ from app.db.models import (
     GenerationJobItem,
     JobStatus,
 )
+from app.db.models.document import DriftStatus
+from app.domain.ssot_graph import append_drift_reason
 from app.services.context_assembler import ContextAssembler
-from app.domain.context_hasher import compute_context_hash
 from app.services.hash_service import (
-    sha256_file,
-    compute_template_bundle_hash,
     build_export_filename,
+    compute_template_bundle_hash,
     get_vault_version_dir,
+    sha256_file,
 )
-from engine.pipeline import DocumentPipeline
+from app.services.ssot_invalidation_service import (
+    invalidate_downstream_for_document,
+    is_version_immutable,
+)
 from engine.converters.docx2pdf import WordComSession
+from engine.pipeline import DocumentPipeline, resolve_word_builder_spec
+
+
+@dataclass
+class _ComTask:
+    item_id: int
+    version_id: int
+    docx_path: Path
+    pdf_path: Path | None
+    export_name: str
+    context_hash: str
+    builder_backend: str
+    builder_version: str
+    sources_used: dict[str, Any]
 
 
 class LocalGenerationWorker:
     """
     Однопоточный фоновый воркер поверх SQLite-очереди GenerationJob.
-    Исключает конфликты MS Word COM и сохраняет прогресс в БД.
+    Исключает конфликты MS Word COM, фиксирует SSOT-метаданные рендера
+    и защищает уже выпущенные утверждённые версии по ГОСТ 2.051.
     """
 
     def __init__(self, pipeline: DocumentPipeline) -> None:
@@ -106,11 +128,10 @@ class LocalGenerationWorker:
 
     def _process_job(self, job_id: int) -> None:
         logger.info(f"[GenerationWorker] Начало обработки job_id={job_id}")
-        # Список (item_id, docx_path, pdf_path, export_base_name) для Фазы 2 (COM)
-        com_queue: list[tuple[int, int, Path, Path | None, str]] = []
+        com_queue: list[_ComTask] = []
         zip_entries: list[tuple[Path, str]] = []
 
-        # === ФАЗА 1: Сборка DOCX (чистый Python / docxtpl) ===
+        # === ФАЗА 1: Сборка SSOT-контекста и DOCX (чистый Python) ===
         with SessionLocal() as db:
             job = db.scalar(
                 select(GenerationJob)
@@ -130,11 +151,19 @@ class LocalGenerationWorker:
                 if self._stop_event.is_set():
                     break
                 item.status = JobStatus.PROCESSING
-                item.stage = "Сборка контекста и DOCX..."
+                item.stage = "Сборка SSOT-контекста и DOCX..."
                 db.commit()
 
                 try:
-                    resolved_raw, prepared = assembler.assemble(
+                    doc = db.get(Document, item.document_id)
+                    ver = db.get(DocumentVersion, item.version_id)
+                    if not doc or not ver:
+                        raise ValueError(f"Документ #{item.document_id} или версия #{item.version_id} не найдены.")
+
+                    proj_backend = doc.project.render_backend if doc.project else None
+                    eff_backend, eff_bver = resolve_word_builder_spec(proj_backend)
+
+                    report, spec, _ = assembler.build_resolution_report(
                         document_id=item.document_id,
                         version_id=item.version_id,
                         task_id=job.task_id,
@@ -142,9 +171,24 @@ class LocalGenerationWorker:
                         language_override=job.language_override,
                         issuing_org_override_id=job.issuing_org_override_id,
                         strict_template=True,
+                        builder_backend=eff_backend,
+                        builder_version=eff_bver,
                     )
-                    doc = db.get(Document, item.document_id)
-                    ver = db.get(DocumentVersion, item.version_id)
+
+                    # Защита ГОСТ 2.051: не перезаписываем уже выпущенный артефакт утверждённой версии
+                    if (
+                        is_version_immutable(ver)
+                        and ver.rendered_context_hash
+                        and ver.rendered_context_hash != report.context_hash
+                        and (ver.docx_path or ver.pdf_path)
+                    ):
+                        raise ValueError(
+                            f"Версия v{ver.version_num} ({ver.status}) неизменяема по ГОСТ 2.051 "
+                            f"и содержит дрифт SSOT. Создайте новую ревизию v{ver.version_num + 1} в статусе DRAFT."
+                        )
+
+                    resolved_raw = report.resolved_context
+                    prepared = assembler.validate_and_adapt(resolved_raw, spec)
 
                     meta = prepared.get("metadata", {})
                     doc_type = meta.get("type", doc.doc_type)
@@ -154,32 +198,46 @@ class LocalGenerationWorker:
                     export_name = build_export_filename(prepared, fallback_id=doc.id)
                     item.display_name = export_name
 
-                    # Собираем DOCX через существующий pipeline (во временное имя, затем переносим в vault)
                     temp_stem = f"job_{job_id}_d{doc.id}_v{ver.version_num}"
+                    word_payload = resolved_raw if eff_backend == "python_docx" else prepared
                     built_docx: Path = self.pipeline.build_word(
-                        data=prepared,
+                        data=word_payload,
                         doc_type=doc_type,
                         template_name=master_title,
                         out_filename=temp_stem,
+                        builder_backend=eff_backend,
                     )
 
                     vault_dir = get_vault_version_dir(doc.project_id, doc.id, ver.version_num)
                     final_docx = vault_dir / "doc.docx"
                     shutil.move(str(built_docx), str(final_docx))
 
-                    # Сохраняем снапшот и хэш шаблонов; rendered_context_hash и needs_rebuild=False
-                    # фиксируются только ПОСЛЕ успешной обработки в Word COM (чтобы при ошибке COM не показывался старый PDF)
-                    ctx_hash = compute_context_hash(resolved_raw)
+                    # Сохраняем DOCX и его SHA-256 сразу (артефакт не теряется при сбое Word COM);
+                    # rendered_context_hash и drift_status=SYNCED фиксируются после успешного COM.
                     ver.resolved_snapshot_json = resolved_raw
+                    ver.ssot_sources_json = report.sources_used
                     ver.template_bundle_hash = compute_template_bundle_hash(
                         doc_type=doc_type,
                         master_title=master_title,
                         language=language,
                     )
                     ver.docx_path = str(final_docx.relative_to(settings.STORAGE_DIR).as_posix())
+                    ver.docx_sha256 = sha256_file(final_docx)
 
                     final_pdf = (vault_dir / "doc.pdf") if need_pdf else None
-                    com_queue.append((item.id, ver.id, final_docx, final_pdf, export_name, ctx_hash))
+                    com_queue.append(
+                        _ComTask(
+                            item_id=item.id,
+                            version_id=ver.id,
+                            docx_path=final_docx,
+                            pdf_path=final_pdf,
+                            export_name=export_name,
+                            context_hash=report.context_hash,
+                            builder_backend=report.builder_backend,
+                            builder_version=report.builder_version,
+                            sources_used=report.sources_used,
+                        )
+                    )
                     item.stage = "Ожидание обновления полей Word..."
                     db.commit()
 
@@ -197,36 +255,50 @@ class LocalGenerationWorker:
         if com_queue:
             try:
                 with WordComSession(restart_every=settings.COM_RESTART_EVERY) as word_session:
-                    for item_id, ver_id, docx_path, pdf_path, export_name, ctx_hash in com_queue:
+                    for task in com_queue:
                         if self._stop_event.is_set():
                             break
                         with SessionLocal() as db:
-                            item = db.get(GenerationJobItem, item_id)
-                            ver = db.get(DocumentVersion, ver_id)
+                            item = db.get(GenerationJobItem, task.item_id)
+                            ver = db.get(DocumentVersion, task.version_id)
                             job = db.get(GenerationJob, job_id)
                             try:
                                 item.stage = "Обновление полей / экспорт PDF..."
                                 db.commit()
 
                                 pages = word_session.update_and_export_pdf(
-                                    source_docx=docx_path,
-                                    output_pdf=pdf_path,
+                                    source_docx=task.docx_path,
+                                    output_pdf=task.pdf_path,
                                 )
 
                                 ver.page_count = pages
-                                ver.docx_sha256 = sha256_file(docx_path)
-                                if pdf_path and pdf_path.exists():
-                                    ver.pdf_path = str(pdf_path.relative_to(settings.STORAGE_DIR).as_posix())
-                                    ver.pdf_sha256 = sha256_file(pdf_path)
-                                ver.rendered_context_hash = ctx_hash
+                                ver.docx_sha256 = sha256_file(task.docx_path)
+                                if task.pdf_path and task.pdf_path.exists():
+                                    ver.pdf_path = str(task.pdf_path.relative_to(settings.STORAGE_DIR).as_posix())
+                                    ver.pdf_sha256 = sha256_file(task.pdf_path)
+
+                                ver.rendered_context_hash = task.context_hash
+                                ver.rendered_builder_backend = task.builder_backend
+                                ver.rendered_builder_version = task.builder_version
+                                ver.ssot_sources_json = task.sources_used
+                                ver.drift_status = DriftStatus.SYNCED
+                                ver.drift_reasons_json = []
+
                                 doc_obj = db.get(Document, ver.document_id)
                                 if doc_obj:
                                     doc_obj.needs_rebuild = False
 
-                                if need_docx and docx_path.exists():
-                                    zip_entries.append((docx_path, f"{export_name}.docx"))
-                                if need_pdf and pdf_path and pdf_path.exists():
-                                    zip_entries.append((pdf_path, f"{export_name}.pdf"))
+                                try:
+                                    invalidate_downstream_for_document(db, ver.document_id)
+                                except Exception as prop_exc:
+                                    logger.warning(
+                                        f"[GenerationWorker] Не удалось распространить дрифт от doc={ver.document_id}: {prop_exc}"
+                                    )
+
+                                if need_docx and task.docx_path.exists():
+                                    zip_entries.append((task.docx_path, f"{task.export_name}.docx"))
+                                if need_pdf and task.pdf_path and task.pdf_path.exists():
+                                    zip_entries.append((task.pdf_path, f"{task.export_name}.pdf"))
 
                                 item.status = JobStatus.COMPLETED
                                 item.stage = f"Готово ({pages} стр.)"
@@ -235,15 +307,19 @@ class LocalGenerationWorker:
 
                             except Exception as e:
                                 err_tb = traceback.format_exc()
-                                logger.error(f"[GenerationWorker] Ошибка Word COM (item={item_id}):\n{err_tb}")
-                                # Сбрасываем хэш рендера и оставляем needs_rebuild=True, чтобы UI не показывал устаревший PDF
+                                logger.error(f"[GenerationWorker] Ошибка Word COM (item={task.item_id}):\n{err_tb}")
                                 if ver is not None:
                                     ver.rendered_context_hash = ""
+                                    ver.drift_status = DriftStatus.DRIFTED
+                                    ver.drift_reasons_json = append_drift_reason(
+                                        ver.drift_reasons_json,
+                                        {"reason": "com_export_failed", "source": f"job:{job_id}"},
+                                    )
                                     doc_obj = db.get(Document, ver.document_id)
                                     if doc_obj:
                                         doc_obj.needs_rebuild = True
                                 item.status = JobStatus.FAILED
-                                item.stage = "Ошибка Word COM"
+                                item.stage = "Ошибка Word COM (DOCX сохранён)"
                                 item.error_message = str(e)
                                 item.error_traceback = err_tb
                                 job.error_items += 1

@@ -1,26 +1,29 @@
 import { $, $$, esc, ICONS } from '../core/utils.js';
-import { getManufacturers, getSuppliers } from '../core/state.js';
+import { getManufacturers, getSuppliers, VER_STATUS_LABELS } from '../core/state.js';
 import { api } from '../core/api/index.js';
 import { toast } from '../components/toast.js';
 import { openModal, closeModal, openCascadeDeleteModal } from '../components/modal.js';
+import { renderDriftBadge } from '../components/ssot_modals.js';
 
 export async function showEquipmentDetailModal(equipmentId, onChanged) {
-  const res = await api.getEquipmentUsage(equipmentId);
+  const [res, impact] = await Promise.all([
+    api.getEquipmentUsage(equipmentId),
+    api.getEquipmentImpact(equipmentId).catch(() => null),
+  ]);
   const eq = res.equipment;
+  const blockCount = Object.keys(eq.ssot_data || {}).length;
+
   openModal({
-    eyebrow: `КАРТОЧКА ИЗДЕЛИЯ #${eq.id} · ГОСТ 2.501`,
+    eyebrow: `ИЗДЕЛИЕ #${eq.id} · ГОСТ 2.501`,
     title: eq.name_rus,
     html: `
       <div class="eq-detail-grid">
         <div>
-          <div class="eq-tile-media" style="border-radius:14px;border:1px solid var(--border-strong);height:170px;">
+          <div class="eq-tile-media" style="border-radius:14px;border:1px solid var(--border-strong);height:165px;">
             ${eq.image_path
-              ? `<img id="eqModalImg" src="/api/equipment/${eq.id}/image?t=${Date.now()}" alt="${esc(eq.name_rus)}" />`
+              ? `<img src="/api/equipment/${eq.id}/image?t=${Date.now()}" alt="${esc(eq.name_rus)}" />`
               : `<div class="eq-tile-placeholder"><span>Нет фото</span></div>`}
           </div>
-          <label class="btn btn-sm btn-ghost" style="width:100%;margin-top:8px;cursor:pointer;">
-            Загрузить фото <input type="file" id="inpEqPhoto" accept="image/png,image/jpeg,image/webp" hidden />
-          </label>
         </div>
         <div style="display:flex;flex-direction:column;gap:6px;font-size:13px;">
           <div><span class="muted">ENG:</span> ${esc(eq.name_eng || '—')}</div>
@@ -28,48 +31,32 @@ export async function showEquipmentDetailModal(equipmentId, onChanged) {
           <div><span class="muted">Изготовитель:</span> ${esc(eq.manufacturer?.full_name_rus || '—')}</div>
           <div><span class="muted">Поставщик:</span> ${esc(eq.supplier?.full_name_rus || '—')}</div>
           <div><span class="muted">Обозначение:</span> <span class="mono">${esc(eq.kd_designation || '—')}</span> · <span class="muted">ОКПД2:</span> <span class="mono">${esc(eq.okpd_code || '—')}</span></div>
-          ${eq.notes ? `<div class="muted" style="margin-top:4px;">${esc(eq.notes)}</div>` : ''}
+          <div class="actions-row" style="margin-top:2px;">
+            <span class="badge badge-info">Общих блоков: ${blockCount}</span>
+            ${impact ? `<span class="badge ${impact.drifted_count ? 'badge-err' : 'badge-ok'}">Документов: ${impact.total_documents}${impact.drifted_count ? ` (устарело: ${impact.drifted_count})` : ''}</span>` : ''}
+          </div>
           <div class="actions-row" style="margin-top:auto;padding-top:8px;">
-            <button type="button" class="btn btn-sm btn-pine" id="btnEqDetEdit" title="Изменить">${ICONS.EDIT} Изменить</button>
-            <button type="button" class="btn btn-sm btn-danger" id="btnEqDetDel" title="В корзину">${ICONS.DEL} В корзину</button>
+            <a class="btn btn-sm btn-primary" href="#equipment/${eq.id}" data-close-mod>Открыть карточку и общие данные →</a>
+            <button type="button" class="btn btn-sm btn-danger" id="btnEqDetDel" title="В корзину">${ICONS.DEL}</button>
           </div>
         </div>
       </div>
 
-      <div class="micro-tag" style="margin-bottom:8px;">ПРИМЕНЯЕМОСТЬ В ПРОЕКТАХ (${res.usages.length})</div>
-      ${res.usages.length ? `
-        <div style="display:flex;flex-direction:column;gap:8px;">
-          ${res.usages.map((u) => `
-            <div class="glass-subpanel" style="padding:10px 12px;">
-              <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:5px;flex-wrap:wrap;">
-                <a class="row-link" href="#project/${u.project_id}" data-close-mod>
-                  ${esc(u.project_code)} — ${esc(u.project_name)}
-                  ${u.project_deleted ? '<span class="badge badge-err">в корзине</span>' : ''}
-                </a>
-                <span class="mono" style="color:var(--brand-ember-text);">
-                  ${esc(u.kks_code || 'Без KKS')}${u.system_code ? ` · ${esc(u.system_code)}` : ''}
-                </span>
-              </div>
+      ${impact?.items?.length ? `
+        <div class="micro-tag" style="margin:12px 0 8px;">СВЯЗАННЫЕ ДОКУМЕНТЫ (${impact.total_documents})</div>
+        <div style="max-height:190px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;">
+          ${impact.items.map((it) => `
+            <div class="glass-subpanel" style="padding:7px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
               <div class="actions-row">
-                ${u.documents.length
-                  ? u.documents.map((d) => `<a class="badge badge-info" style="text-decoration:none;" href="#document/${d.id}" data-close-mod>${esc(d.doc_type)} · ${esc(d.designation || `#${d.id}`)}</a>`).join('')
-                  : `<span class="muted" style="font-size:12px;">Документы не привязаны</span>`}
+                <a class="row-link mono" href="#document/${it.document_id}" data-close-mod>${esc(it.designation || `#${it.document_id}`)}</a>
+                <span class="badge mono">${esc(it.doc_type)}</span>
+                <span class="badge ${it.is_immutable ? 'badge-ok' : 'badge-info'}">${esc(VER_STATUS_LABELS[it.status] || it.status)}</span>
               </div>
+              ${renderDriftBadge(it.drift_status, it.is_immutable)}
             </div>`).join('')}
-        </div>` : `<div class="empty-state" style="padding:18px;">Пока не привязано ни к одному проекту.</div>`}`,
+        </div>` : ''}`,
     onMount(m) {
       $$('[data-close-mod]', m).forEach((a) => a.addEventListener('click', closeModal));
-      $('#inpEqPhoto', m).addEventListener('change', async (e) => {
-        const f = e.target.files?.[0];
-        if (!f) return;
-        try {
-          await api.uploadEquipmentImage(eq.id, f);
-          toast('Фото изделия обновлено');
-          showEquipmentDetailModal(eq.id, onChanged);
-          onChanged?.();
-        } catch (err) { toast(err.message, 'err'); }
-      });
-      $('#btnEqDetEdit', m).addEventListener('click', () => showEquipmentModal(eq, onChanged));
       $('#btnEqDetDel', m).addEventListener('click', () => {
         openCascadeDeleteModal({
           entityType: 'equipment',
@@ -92,7 +79,7 @@ export function showEquipmentModal(existing, onDone) {
   const sups = getSuppliers();
   openModal({
     eyebrow: existing ? `РЕДАКТИРОВАНИЕ #${eq.id}` : 'КАТАЛОГ ОБОРУДОВАНИЯ',
-    title: existing ? 'Изменить изделие' : 'Новое изделие',
+    title: existing ? 'Изменить базовые реквизиты изделия' : 'Новое изделие',
     html: `
       <form id="frmEq" class="form-grid">
         <div class="field"><label>Наименование (РУС) *</label><input class="input" name="name_rus" required value="${esc(eq.name_rus || '')}" placeholder="Насос циркуляционный" /></div>
@@ -115,12 +102,14 @@ export function showEquipmentModal(existing, onDone) {
         <div class="field"><label>Код ОКПД2</label><input class="input mono" name="okpd_code" value="${esc(eq.okpd_code || '')}" /></div>
         <div class="field span-2"><label>Примечания</label><textarea class="textarea" name="notes">${esc(eq.notes || '')}</textarea></div>
         <div class="modal-foot span-2">
+          ${existing ? `<a class="btn btn-pine" href="#equipment/${eq.id}" id="lnkEqFullCard">Общие блоки →</a>` : ''}
           <button type="button" class="btn btn-ghost" id="cEq">Отмена</button>
           <button type="submit" class="btn btn-primary">${existing ? `${ICONS.EDIT} Сохранить` : `${ICONS.ADD} Создать`}</button>
         </div>
       </form>`,
     onMount(m) {
       $('#cEq', m).addEventListener('click', closeModal);
+      $('#lnkEqFullCard', m)?.addEventListener('click', closeModal);
       $('#frmEq', m).addEventListener('submit', async (e) => {
         e.preventDefault();
         const body = Object.fromEntries(new FormData(e.target).entries());
@@ -130,7 +119,7 @@ export function showEquipmentModal(existing, onDone) {
           if (existing) await api.updateEquipment(existing.id, body);
           else await api.createEquipment(body);
           closeModal();
-          toast(existing ? 'Изделие обновлено' : 'Изделие добавлено');
+          toast(existing ? 'Реквизиты изделия обновлены' : 'Изделие добавлено');
           onDone?.();
         } catch (err) { toast(err.message, 'err'); }
       });

@@ -7,8 +7,12 @@ from sqlalchemy.orm import Session
 from app.api.dependencies import get_db
 from app.core.config import settings
 from app.core.doc_registry import doc_registry
-from app.db.models import Document, Organization, Signer
+from app.db.models import Organization, Signer
 from app.domain.doc_schema_catalog import get_serialized_doc_schema
+from app.services.ssot_invalidation_service import (
+    invalidate_for_organization,
+    invalidate_for_signer,
+)
 from app.schemas.pdm import (
     OrganizationCreate,
     OrganizationUpdate,
@@ -19,11 +23,6 @@ from app.schemas.pdm import (
 )
 
 router = APIRouter()
-
-def _mark_active_docs_for_rebuild(db: Session) -> None:
-    """Помечает все активные документы к пересборке после изменения выпускающей организации или подписанта (А12)."""
-    for doc in db.scalars(select(Document).where(Document.deleted_at.is_(None))).all():
-        doc.needs_rebuild = True
 
 
 
@@ -71,10 +70,18 @@ def update_organization(org_id: int, payload: OrganizationUpdate, db: Session = 
             prev.is_default_issuer = False
         updates["is_issuer"] = True
 
+    prev_is_issuer = bool(org.is_issuer)
+    prev_is_default_issuer = bool(org.is_default_issuer)
     for k, v in updates.items():
         setattr(org, k, v)
-    if org.is_issuer:
-        _mark_active_docs_for_rebuild(db)
+    db.flush()
+    invalidate_for_organization(
+        db,
+        org_id,
+        prev_is_issuer=prev_is_issuer,
+        prev_is_default_issuer=prev_is_default_issuer,
+        changed_fields=list(updates.keys()),
+    )
     db.commit()
     db.refresh(org)
     return org
@@ -109,7 +116,14 @@ def create_signer(payload: SignerCreate, db: Session = Depends(get_db)):
         _clear_default_signer(db, payload.organization_id, payload.role)
     signer = Signer(**payload.model_dump())
     db.add(signer)
-    _mark_active_docs_for_rebuild(db)
+    db.flush()
+    if signer.is_default_for_role:
+        invalidate_for_signer(
+            db,
+            role=signer.role,
+            organization_id=signer.organization_id,
+            signer_id=signer.id,
+        )
     db.commit()
     db.refresh(signer)
     return signer
@@ -122,6 +136,10 @@ def update_signer(signer_id: int, payload: SignerUpdate, db: Session = Depends(g
         raise HTTPException(status_code=404, detail="Подписант не найден.")
 
     updates = payload.model_dump(exclude_unset=True)
+    prev_role = signer.role
+    prev_org = signer.organization_id
+    was_default = bool(signer.is_default_for_role)
+
     target_org = updates.get("organization_id", signer.organization_id)
     target_role = updates.get("role", signer.role)
     if updates.get("is_default_for_role"):
@@ -129,7 +147,16 @@ def update_signer(signer_id: int, payload: SignerUpdate, db: Session = Depends(g
 
     for k, v in updates.items():
         setattr(signer, k, v)
-    _mark_active_docs_for_rebuild(db)
+    db.flush()
+    if was_default or signer.is_default_for_role:
+        invalidate_for_signer(
+            db,
+            role=signer.role,
+            organization_id=signer.organization_id,
+            signer_id=signer.id,
+            prev_role=prev_role,
+            prev_organization_id=prev_org,
+        )
     db.commit()
     db.refresh(signer)
     return signer
@@ -140,8 +167,18 @@ def delete_signer(signer_id: int, db: Session = Depends(get_db)):
     signer = db.get(Signer, signer_id)
     if not signer:
         raise HTTPException(status_code=404, detail="Подписант не найден.")
+    prev_role = signer.role
+    prev_org = signer.organization_id
+    was_default = bool(signer.is_default_for_role)
     db.delete(signer)
-    _mark_active_docs_for_rebuild(db)
+    db.flush()
+    if was_default:
+        invalidate_for_signer(
+            db,
+            role=prev_role,
+            organization_id=prev_org,
+            signer_id=signer_id,
+        )
     db.commit()
     return {"deleted": True}
 

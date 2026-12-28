@@ -49,6 +49,7 @@ from app.services.trash_service import (
     TrashValidationError,
     soft_delete_entities,
 )
+from app.services.ssot_invalidation_service import SsotLinkCycleError, validate_new_document_link
 
 router = APIRouter()
 
@@ -477,6 +478,9 @@ def add_document_link(document_id: int, payload: DocumentLinkCreate, db: Session
         raise HTTPException(status_code=400, detail="Документ не может ссылаться сам на себя.")
     if not db.get(Document, document_id) or not db.get(Document, payload.target_doc_id):
         raise HTTPException(status_code=404, detail="Один из документов не найден.")
+
+    validate_new_document_link(db, source_doc_id=document_id, target_doc_id=payload.target_doc_id,
+                               link_type=payload.link_type)
 
     link = DocumentLink(
         source_doc_id=document_id,

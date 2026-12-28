@@ -2,10 +2,13 @@ from __future__ import annotations
 
 import re
 from typing import Any
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
-from app.db.models import Document, DocumentVersion, Task, TaskDocument
+from app.db.models import Document, Task, TaskDocument
+from app.domain.ssot_diff import classify_drift_status, compute_drift_diff
+from app.schemas.ssot_contract import DriftStatus, ResolutionReportDTO
 from app.services.context_assembler import ContextAssembler
 
 # Обязательные разделы для ключевых типов документов (ГОСТ 2.601/2.602, СТО 1073/1074/1075)
@@ -45,34 +48,35 @@ def _issue(level: str, code: str, message: str, path: str = "") -> dict[str, str
 
 
 def _walk_checks(
-        obj: Any,
-        path: str,
-        check_bilingual: bool,
-        issues: list[dict[str, str]],
+    obj: Any,
+    path: str,
+    check_bilingual: bool,
+    issues: list[dict[str, str]],
 ) -> None:
     if isinstance(obj, dict):
         if obj.get("has_data") is False:
             return
-        # Проверка парности РУС / ENG для двуязычных документов
         if check_bilingual and ("rus" in obj or "eng" in obj) and set(obj.keys()).issubset({"rus", "eng"}):
             rus_val, eng_val = obj.get("rus"), obj.get("eng")
             rus_empty = not rus_val or rus_val == [] or rus_val == {}
             eng_empty = not eng_val or eng_val == [] or eng_val == {}
             if not rus_empty and eng_empty:
                 issues.append(
-                    _issue("warning", "MISSING_ENG", "Заполнен русский текст, но отсутствует английский перевод (eng).",
-                           path))
+                    _issue("warning", "MISSING_ENG", "Заполнен русский текст, но отсутствует английский перевод (eng).", path)
+                )
             elif rus_empty and not eng_empty:
                 issues.append(
-                    _issue("warning", "MISSING_RUS", "Заполнен английский текст, но отсутствует русский вариант (rus).",
-                           path))
+                    _issue("warning", "MISSING_RUS", "Заполнен английский текст, но отсутствует русский вариант (rus).", path)
+                )
             elif isinstance(rus_val, list) and isinstance(eng_val, list) and len(rus_val) != len(eng_val):
-                issues.append(_issue(
-                    "warning",
-                    "TABLE_ROW_MISMATCH",
-                    f"Несовпадение числа строк/пунктов: РУС={len(rus_val)}, ENG={len(eng_val)}.",
-                    path,
-                ))
+                issues.append(
+                    _issue(
+                        "warning",
+                        "TABLE_ROW_MISMATCH",
+                        f"Несовпадение числа строк/пунктов: РУС={len(rus_val)}, ENG={len(eng_val)}.",
+                        path,
+                    )
+                )
 
         for k, v in obj.items():
             if k in ("metadata", "company", "unit", "revision_history", "has_data"):
@@ -90,7 +94,7 @@ def _walk_checks(
 
 
 def lint_document(db: Session, document_id: int, version_id: int | None = None) -> dict[str, Any]:
-    """Прогоняет Pre-flight Линтер по одному документу и сохраняет результат в DocumentVersion."""
+    """Прогоняет Pre-flight Линтер (включая SSOT-аудит и проверку дрифта) и сохраняет отчёт в DocumentVersion."""
     doc = db.scalar(
         select(Document)
         .where(Document.id == document_id)
@@ -103,8 +107,10 @@ def lint_document(db: Session, document_id: int, version_id: int | None = None) 
     ver = (
         next((v for v in active_vers if v.id == version_id), None)
         if version_id
-        else next((v for v in active_vers if v.id == doc.current_version_id),
-                  active_vers[-1] if active_vers else None)
+        else next(
+            (v for v in active_vers if v.id == doc.current_version_id),
+            active_vers[-1] if active_vers else None,
+        )
     )
     if not ver:
         raise ValueError(f"У документа id={document_id} отсутствует версия.")
@@ -129,12 +135,45 @@ def lint_document(db: Session, document_id: int, version_id: int | None = None) 
             "metadata.language",
         ))
 
-    # 1. Пробуем собрать контекст через ContextAssembler (включая Pydantic-валидацию)
+    # 1. Сборка контекста через SSOT-резолвер + Pydantic-валидация схемы документа (один проход БД)
     resolved_raw: dict[str, Any] = {}
+    ssot_report: ResolutionReportDTO | None = None
+    spec: Any = None
     try:
-        resolved_raw, _ = assembler.assemble(document_id, ver.id, strict_template=False)
+        ssot_report, spec, _ = assembler.build_resolution_report(document_id, ver.id, strict_template=False)
+        resolved_raw = ssot_report.resolved_context
     except Exception as e:
-        issues.append(_issue("error", "SCHEMA_OR_ASSEMBLY", f"Ошибка сборки/валидации контекста: {e}", "root"))
+        issues.append(_issue("error", "SCHEMA_OR_ASSEMBLY", f"Ошибка сборки контекста: {e}", "root"))
+
+    if ssot_report is not None and spec is not None:
+        try:
+            assembler.validate_and_adapt(resolved_raw, spec)
+        except Exception as e:
+            issues.append(_issue("error", "SCHEMA_OR_ASSEMBLY", f"Ошибка валидации контекста: {e}", "root"))
+
+        for rep_issue in ssot_report.issues:
+            issues.append(rep_issue.model_dump())
+
+        baseline = ver.resolved_snapshot_json if isinstance(ver.resolved_snapshot_json, dict) else None
+        diff_items = compute_drift_diff(
+            baseline,
+            ssot_report.resolved_context,
+            doc_type=doc.doc_type,
+            sources_used=ssot_report.sources_used,
+        )
+        drift_status = classify_drift_status(
+            diff_items,
+            has_baseline=bool(baseline),
+            current_hash=ssot_report.context_hash,
+            rendered_hash=ver.rendered_context_hash or "",
+        )
+        if drift_status == DriftStatus.DRIFTED:
+            issues.append(_issue(
+                "warning",
+                "SSOT_DRIFT_DETECTED",
+                f"Обнаружен дрифт относительно последней сборки ({len(diff_items)} изм.). Проверьте diff перед выпуском.",
+                "ssot",
+            ))
 
     meta = resolved_raw.get("metadata") or {}
     comp = resolved_raw.get("company") or {}
@@ -144,61 +183,67 @@ def lint_document(db: Session, document_id: int, version_id: int | None = None) 
     # 2. Проверка реквизитов документа
     designation = str(meta.get("document_designation") or doc.designation or "").strip()
     if not designation:
-        issues.append(_issue("error", "NO_DESIGNATION", "Не задано обозначение (шифр) документа.",
-                             "metadata.document_designation"))
+        issues.append(_issue("error", "NO_DESIGNATION", "Не задано обозначение (шифр) документа.", "metadata.document_designation"))
     elif _BAD_DESIGNATION_RE.search(designation):
-        issues.append(_issue("warning", "BAD_DESIGNATION_CHARS",
-                             "В шифре документа есть символы, запрещённые в именах файлов Windows.",
-                             "metadata.document_designation"))
+        issues.append(_issue(
+            "warning",
+            "BAD_DESIGNATION_CHARS",
+            "В шифре документа есть символы, запрещённые в именах файлов Windows.",
+            "metadata.document_designation",
+        ))
 
     # 3. Проверка выпускающей организации и подписантов
     if not comp.get("company_full_name_rus"):
-        issues.append(
-            _issue("error", "NO_ISSUING_ORG", "Не задана выпускающая организация (проверьте Справочники или проект).",
-                   "company.company_full_name_rus"))
-    for role_key, role_lbl in (("designer_rus", "Разработал"), ("inspector_rus", "Проверил"),
-                               ("approver_rus", "Утвердил")):
+        issues.append(_issue(
+            "error",
+            "NO_ISSUING_ORG",
+            "Не задана выпускающая организация (проверьте Справочники или проект).",
+            "company.company_full_name_rus",
+        ))
+    for role_key, role_lbl in (
+        ("designer_rus", "Разработал"),
+        ("inspector_rus", "Проверил"),
+        ("approver_rus", "Утвердил"),
+    ):
         if not comp.get(role_key):
-            issues.append(
-                _issue("warning", "NO_SIGNER", f"Не назначен подписант для роли «{role_lbl}».", f"company.{role_key}"))
+            issues.append(_issue("warning", "NO_SIGNER", f"Не назначен подписант для роли «{role_lbl}».", f"company.{role_key}"))
 
     # 4. Проверка привязки оборудования и KKS
     kks_list = unit.get("kks_code") or []
     if not doc.equipment_links:
-        issues.append(
-            _issue("warning", "NO_EQUIPMENT", "К документу не привязано ни одной позиции оборудования проекта.",
-                   "unit"))
+        issues.append(_issue("warning", "NO_EQUIPMENT", "К документу не привязано ни одной позиции оборудования проекта.", "unit"))
     if not kks_list and not meta.get("document_kks"):
         issues.append(_issue("warning", "NO_KKS", "Не указан код KKS оборудования или документа.", "unit.kks_code"))
     if doc.doc_type == "passport" and len(kks_list) > 1:
-        issues.append(_issue("warning", "PASSPORT_MULTI_KKS",
-                             f"Паспорт (ПС) привязан к {len(kks_list)} KKS. Обычно ПС выпускается индивидуально на 1 KKS.",
-                             "unit.kks_code"))
+        issues.append(_issue(
+            "warning",
+            "PASSPORT_MULTI_KKS",
+            f"Паспорт (ПС) привязан к {len(kks_list)} KKS. Обычно ПС выпускается индивидуально на 1 KKS.",
+            "unit.kks_code",
+        ))
     if doc.equipment_links and not unit.get("product_name_rus"):
-        issues.append(_issue("error", "NO_PRODUCT_NAME", "У привязанного изделия не заполнено наименование (РУС).",
-                             "unit.product_name_rus"))
+        issues.append(_issue("error", "NO_PRODUCT_NAME", "У привязанного изделия не заполнено наименование (РУС).", "unit.product_name_rus"))
 
     # 5. Проверка обязательных разделов по типу документа (ГОСТ / СТО)
     content = ver.user_content_json or {}
     if not content:
-        issues.append(
-            _issue("error", "EMPTY_CONTENT", "Контент разделов документа полностью пуст.", "user_content_json"))
+        issues.append(_issue("error", "EMPTY_CONTENT", "Контент разделов документа полностью пуст.", "user_content_json"))
     else:
         for req_sec in REQUIRED_SECTIONS_BY_TYPE.get(doc.doc_type, []):
             val = content.get(req_sec)
             if not val or (isinstance(val, dict) and val.get("has_data") is False):
-                issues.append(
-                    _issue("warning", "MISSING_SECTION", f"Отсутствует или пуст рекомендуемый раздел «{req_sec}».",
-                           req_sec))
+                issues.append(_issue("warning", "MISSING_SECTION", f"Отсутствует или пуст рекомендуемый раздел «{req_sec}».", req_sec))
 
-        # 6. Рекурсивная проверка двуязычия и заглушек
         _walk_checks(content, "", check_bilingual=(lang == "rus-eng"), issues=issues)
 
-    # 7. Флаг устаревшей сборки
+    # 6. Флаг устаревшей сборки
     if doc.needs_rebuild:
-        issues.append(_issue("info", "NEEDS_REBUILD",
-                             "Данные изменялись после последней генерации — требуется пересборка DOCX/PDF.",
-                             "document"))
+        issues.append(_issue(
+            "info",
+            "NEEDS_REBUILD",
+            "Данные изменялись после последней генерации — требуется пересборка DOCX/PDF.",
+            "document",
+        ))
 
     errors_count = sum(1 for x in issues if x["level"] == "error")
     warnings_count = sum(1 for x in issues if x["level"] == "warning")

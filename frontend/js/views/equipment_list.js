@@ -8,7 +8,6 @@ import { mountGliders, activateTrackButton } from '../components/seg_glider.js';
 import { renderDataTable } from '../components/data_table.js';
 import { renderMediaTile, renderCreateTile } from '../components/media_tile.js';
 import {
-  showEquipmentDetailModal,
   showEquipmentModal,
   showImportEquipmentPackageModal,
 } from './equipment_modal.js';
@@ -172,7 +171,7 @@ export async function viewEquipment(root, initialQuery = '') {
           toggleTileSelection(id, idx, e.shiftKey);
           return;
         }
-        showEquipmentDetailModal(id, reloadAndRender);
+        location.hash = `#equipment/${id}`;
       }));
       $$('[data-eq-photo]', box).forEach((inp) => inp.addEventListener('change', async (e) => {
         const f = e.target.files?.[0];
@@ -219,9 +218,9 @@ export async function viewEquipment(root, initialQuery = '') {
         ],
         onRerender: renderBody,
         onAfterRender(wrap) {
-          $$('[data-open-eq]', wrap).forEach((el) => el.addEventListener('click', () =>
-            showEquipmentDetailModal(Number(el.dataset.openEq), reloadAndRender)
-          ));
+          $$('[data-open-eq]', wrap).forEach((el) => el.addEventListener('click', () => {
+            location.hash = `#equipment/${Number(el.dataset.openEq)}`;
+          }));
           $$('[data-eq-edit]', wrap).forEach((b) => b.addEventListener('click', () => {
             const item = rawList.find((x) => x.id === Number(b.dataset.eqEdit));
             showEquipmentModal(item, reloadAndRender);
